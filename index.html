@@ -280,11 +280,15 @@
     .lesson-desc { font-size: 1rem; color: var(--muted); text-align: center; line-height: 1.5; margin-bottom: 24px; }
 
     .count-box {
-      width: 100%; min-height: 180px; background: #12121a; border-radius: 20px;
-      border: 2px dashed rgba(255,255,255,0.12); padding: 16px;
-      display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-bottom: 24px;
+      width: 100%; min-height: 280px; height: 280px; background: #12121a; border-radius: 20px;
+      border: 2px dashed rgba(255,255,255,0.12); padding: 8px;
+      position: relative; overflow: hidden; margin-bottom: 24px;
     }
-    .count-emoji { font-size: 2.2rem; animation: pop-in 0.3s ease; }
+    .count-emoji {
+      font-size: 2rem; animation: pop-in 0.3s ease;
+      position: absolute; user-select: none; pointer-events: none;
+      line-height: 1;
+    }
     @keyframes pop-in { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
 
     .count-inputs { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin-bottom: 20px; width: 100%; }
@@ -497,7 +501,7 @@
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
   </div>
 
-  <div class="version">v.0.4.0</div>
+  <div class="version">v.0.4.1</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -720,17 +724,17 @@
 
     function generateLessons() {
       const lessons = []; let id = 0;
-      // TREE ZONE (bottom → up)
-      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'count', zone:'tree', titleKey:'counting', num:i+1, types:1+Math.min(2,Math.floor(i/3)), maxCount:3+Math.floor(i/2) });
-      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'add', zone:'tree', titleKey:'addition', num:i+1, max:5+i*2 });
-      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'sub', zone:'tree', titleKey:'subtraction', num:i+1, max:8+i*2 });
+      // TREE ZONE (bottom → top): counting, +, -, make10, commute, subprop
+      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'count', zone:'tree', titleKey:'counting', num:i+1, types:1+Math.min(2,Math.floor(i/4)), maxCount:3+Math.floor(i/3) });
+      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'add', zone:'tree', titleKey:'addition', num:i+1, max:5+i*2 });
+      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'sub', zone:'tree', titleKey:'subtraction', num:i+1, max:8+i*2 });
       for (let i=0;i<6;i++) lessons.push({ id:id++, type:'make10', zone:'tree', titleKey:'make10', num:i+1, level:i });
       for (let i=0;i<6;i++) lessons.push({ id:id++, type:'commute', zone:'tree', titleKey:'commute', num:i+1, level:i });
       for (let i=0;i<6;i++) lessons.push({ id:id++, type:'subprop', zone:'tree', titleKey:'subprop', num:i+1, level:i });
-      // SKY ZONE
-      for (let i=0;i<10;i++) lessons.push({ id:id++, type:'mul', zone:'sky', titleKey:'multiplication', num:i+1, level:i });
+      // SKY ZONE: mul, div, mod, fourops
+      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'mul', zone:'sky', titleKey:'multiplication', num:i+1, level:i });
       for (let i=0;i<8;i++) lessons.push({ id:id++, type:'div', zone:'sky', titleKey:'division', num:i+1, level:i });
-      for (let i=0;i<6;i++) lessons.push({ id:id++, type:'mod', zone:'sky', titleKey:'modulo', num:i+1, level:i });
+      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'mod', zone:'sky', titleKey:'modulo', num:i+1, level:i });
       for (let i=0;i<8;i++) lessons.push({ id:id++, type:'fourops', zone:'sky', titleKey:'fourops', num:i+1, level:i });
       return lessons;
     }
@@ -800,7 +804,7 @@
       container.innerHTML = '';
 
       const nextIdx = progress.completed;
-      const currentZone = nextIdx < 42 ? 'tree' : 'sky';
+      const currentZone = nextIdx < 54 ? 'tree' : 'sky';
       document.getElementById('zone-badge').textContent = currentZone === 'tree' ? t('tree_zone') : t('sky_zone');
       document.getElementById('zone-badge').style.background = currentZone === 'tree' ? 'rgba(45,106,79,0.5)' : 'rgba(76,201,240,0.35)';
       document.getElementById('zone-badge').style.color = currentZone === 'tree' ? '#95d5b2' : '#e0f7fa';
@@ -826,7 +830,7 @@
       skySec.appendChild(clouds);
 
       // Sky lessons: highest number first so it sits at the very top
-      for (let i = LESSONS.length - 1; i >= 42; i--) {
+      for (let i = LESSONS.length - 1; i >= 54; i--) {
         skySec.appendChild(createNode(i));
       }
       container.appendChild(skySec);
@@ -847,7 +851,7 @@
       treeSec.appendChild(stick);
 
       // Tree lessons: highest tree lesson first, lesson 0 (Counting 1) last → sits at bottom
-      for (let i = 41; i >= 0; i--) {
+      for (let i = 53; i >= 0; i--) {
         treeSec.appendChild(createNode(i));
       }
       container.appendChild(treeSec);
@@ -900,6 +904,33 @@
       renderLessonStep();
     }
     function closeLesson(){ document.getElementById('lesson-overlay').classList.remove('open'); lessonState=null; }
+
+    
+    function placeEmojis(items) {
+      // items: [{e, count}, ...] — place each emoji at a random non-overlapping-ish spot
+      const placed = [];
+      const boxW = 100, boxH = 100; // percent
+      const emojiSize = 12; // approx % footprint
+      items.forEach(it => {
+        for (let n = 0; n < it.count; n++) {
+          let left, top, tries = 0;
+          do {
+            left = 4 + Math.random() * (boxW - emojiSize - 8);
+            top = 4 + Math.random() * (boxH - emojiSize - 8);
+            tries++;
+          } while (tries < 30 && placed.some(p => Math.abs(p.left-left) < 8 && Math.abs(p.top-top) < 10));
+          placed.push({ e: it.e, left, top });
+        }
+      });
+      // shuffle draw order
+      for (let i = placed.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [placed[i], placed[j]] = [placed[j], placed[i]];
+      }
+      return placed.map(p =>
+        `<span class="count-emoji" style="left:${p.left.toFixed(1)}%;top:${p.top.toFixed(1)}%;">${p.e}</span>`
+      ).join('');
+    }
 
     function makeQuestion(les) {
       if (les.type==='count') {
@@ -999,10 +1030,7 @@
 
     function renderExample(q, el) {
       if (q.type==='count') {
-        let html = '<div class="count-box">';
-        q.items.forEach(it => { for(let i=0;i<it.count;i++) html += `<span class="count-emoji">${it.e}</span>`; });
-        html += '</div><div style="text-align:center;color:var(--muted)">' + q.items.map(it => `${it.e} = ${it.count}`).join(' · ') + '</div>';
-        el.innerHTML = html;
+        el.innerHTML = `<div class="count-box">${placeEmojis(q.items)}</div><div style="text-align:center;color:var(--muted)">${q.items.map(it => `${it.e} = ${it.count}`).join(' · ')}</div>`;
       } else {
         let expr = '';
         if (q.type==='add') expr = `${q.a} + ${q.b} = ${q.answer}`;
@@ -1019,9 +1047,7 @@
     }
     function renderQuestion(q, el) {
       if (q.type==='count') {
-        let html = '<div class="count-box">';
-        q.items.forEach(it => { for(let i=0;i<it.count;i++) html += `<span class="count-emoji">${it.e}</span>`; });
-        html += '</div><div class="count-inputs">';
+        let html = `<div class="count-box">${placeEmojis(q.items)}</div><div class="count-inputs">`;
         q.items.forEach((it,idx) => {
           html += `<div class="count-item"><div class="emoji-label">${it.e}</div><div class="label-text">${it.name}</div><div class="stepper"><button onclick="stepCount(${idx},-1)">−</button><span class="val" id="cval-${idx}">0</span><button onclick="stepCount(${idx},1)">+</button></div></div>`;
         });
