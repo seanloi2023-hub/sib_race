@@ -214,19 +214,54 @@
       100% { transform: translateX(40px); }
     }
 
-    /* Birds */
+    /* CSS-drawn birds (consistent on every device) */
     .bird {
-      position: absolute; font-size: 1.1rem; opacity: 0.9;
-      animation: bird-fly linear infinite;
-      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+      position: absolute;
+      width: 28px; height: 14px;
+      opacity: 0.9;
+      animation: bird-path linear infinite;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.18));
     }
-    @keyframes bird-fly {
-      0% { transform: translate(0, 0) scaleX(1); }
-      25% { transform: translate(30vw, -12px) scaleX(1); }
-      26% { transform: translate(30vw, -12px) scaleX(-1); }
-      75% { transform: translate(-10vw, 8px) scaleX(-1); }
-      76% { transform: translate(-10vw, 8px) scaleX(1); }
-      100% { transform: translate(0, 0) scaleX(1); }
+    .bird .wing {
+      position: absolute; top: 0; width: 14px; height: 10px;
+      border: 2.5px solid #2c3e50;
+      border-bottom: none; border-radius: 50% 50% 0 0;
+      background: transparent;
+    }
+    .bird .wing.left {
+      left: 0;
+      transform-origin: right bottom;
+      animation: wing-flap 0.35s ease-in-out infinite;
+    }
+    .bird .wing.right {
+      right: 0;
+      transform-origin: left bottom;
+      animation: wing-flap-r 0.35s ease-in-out infinite;
+    }
+    .bird.small { width: 22px; height: 11px; }
+    .bird.small .wing { width: 11px; height: 8px; border-width: 2px; }
+    .bird.tiny { width: 18px; height: 9px; }
+    .bird.tiny .wing { width: 9px; height: 7px; border-width: 2px; }
+    .bird.dark .wing { border-color: #1a252f; }
+    .bird.light .wing { border-color: #5d6d7e; }
+    @keyframes wing-flap {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-28deg); }
+    }
+    .bird .wing.right {
+      animation-name: wing-flap-r;
+    }
+    @keyframes wing-flap-r {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(28deg); }
+    }
+    /* Path: fly right, then left — container flips so nose always leads */
+    @keyframes bird-path {
+      0%   { left: -5%; transform: translateY(0) scaleX(1); }
+      45%  { left: 92%; transform: translateY(-14px) scaleX(1); }
+      50%  { left: 92%; transform: translateY(-14px) scaleX(-1); }
+      95%  { left: -5%; transform: translateY(6px) scaleX(-1); }
+      100% { left: -5%; transform: translateY(0) scaleX(1); }
     }
 
     /* Falling leaves */
@@ -578,7 +613,7 @@
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
   </div>
 
-  <div class="version">v.0.4.2</div>
+  <div class="version">v.0.4.3</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -907,10 +942,11 @@
         <div class="cloud" style="width:150px;height:48px;top:55%;left:55%;animation-duration:40s;animation-delay:-4s"></div>
         <div class="cloud" style="width:100px;height:34px;top:72%;left:25%;animation-duration:30s;animation-delay:-20s"></div>
         <div class="cloud" style="width:140px;height:44px;top:85%;left:60%;animation-duration:34s;animation-delay:-11s"></div>
-        <div class="bird" style="top:12%;left:8%;animation-duration:18s">🐦</div>
-        <div class="bird" style="top:28%;left:55%;animation-duration:22s;animation-delay:-6s;font-size:0.95rem">🕊️</div>
-        <div class="bird" style="top:48%;left:20%;animation-duration:26s;animation-delay:-12s;font-size:0.85rem">🐦</div>
-        <div class="bird" style="top:65%;left:70%;animation-duration:20s;animation-delay:-3s">🦅</div>
+        <div class="bird dark" style="top:12%;animation-duration:16s"><span class="wing left"></span><span class="wing right"></span></div>
+        <div class="bird light small" style="top:26%;animation-duration:22s;animation-delay:-5s"><span class="wing left"></span><span class="wing right"></span></div>
+        <div class="bird dark tiny" style="top:44%;animation-duration:28s;animation-delay:-11s"><span class="wing left"></span><span class="wing right"></span></div>
+        <div class="bird light" style="top:58%;animation-duration:19s;animation-delay:-3s"><span class="wing left"></span><span class="wing right"></span></div>
+        <div class="bird dark small" style="top:72%;animation-duration:24s;animation-delay:-8s"><span class="wing left"></span><span class="wing right"></span></div>
       `;
       skySec.appendChild(skyAmb);
 
