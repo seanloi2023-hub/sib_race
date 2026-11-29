@@ -497,7 +497,7 @@
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
   </div>
 
-  <div class="version">v.0.3.2</div>
+  <div class="version">v.0.4.0</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -534,8 +534,19 @@
         how_mul:"Multiplication is repeated addition. 3 × 4 means 3+3+3+3 = 12. Practice the times table!",
         how_div:"Division splits a number into equal groups. Only questions that divide perfectly are shown (no remainder).",
         how_mod:"Modulo finds the leftover after division. Example: 10 ÷ 3 = 3 groups with 1 left over → 10 mod 3 = 1. We write it as a ...... b",
-        counting:"Counting", addition:"Addition", subtraction:"Subtraction", multiplication:"Multiplication",
-        division:"Division", modulo:"Modulo", basic:"Basic", standard:"Standard"
+        counting:"Counting", addition:"Addition", subtraction:"Subtraction", make10:"Making Ten",
+        commute:"Commutative Law", subprop:"Subtraction Property", multiplication:"Multiplication",
+        division:"Division", modulo:"Modulo", fourops:"Four Operations", basic:"Basic", standard:"Standard",
+        intro_make10:"Making Ten Method", intro_commute:"Commutative Law of Addition", intro_subprop:"Subtraction Property",
+        intro_fourops:"The Four Arithmetic Operations",
+        desc_make10:"Learn to break numbers so one part makes 10, then add the rest. Example: 8 + 5 = 8 + 2 + 3 = 10 + 3 = 13.",
+        desc_commute:"Addition order does not change the sum: a + b = b + a. Example: 3 + 7 = 7 + 3 = 10.",
+        desc_subprop:"Subtraction is the inverse of addition. If a + b = c, then c − b = a. Also practice related facts.",
+        desc_fourops:"Mix +, −, ×, ÷ in one problem. Remember order: × and ÷ before + and − (left to right).",
+        how_make10:"Find how many more to reach 10 from the first number. Split the second number. Add to 10, then add the leftover.",
+        how_commute:"Swap the two numbers. The answer stays the same. Practice recognizing equal pairs.",
+        how_subprop:"Use the related addition fact. If you know 6 + 3 = 9, then 9 − 3 = 6 and 9 − 6 = 3.",
+        how_fourops:"Do multiplication and division first, then addition and subtraction, going left to right."
       },
       pt: {
         select_title:"Quem está jogando?", select_subtitle:"Escolha seu nome para começar", tap_to_enter:"Toque para entrar",
@@ -568,8 +579,19 @@
         how_mul:"Multiplicação é adição repetida. 3 × 4 significa 3+3+3+3 = 12.",
         how_div:"Divisão divide um número em grupos iguais. Só aparecem divisões exatas.",
         how_mod:"Módulo encontra o que sobra. Exemplo: 10 ÷ 3 = 3 grupos e sobra 1 → 10 mod 3 = 1.",
-        counting:"Contagem", addition:"Adição", subtraction:"Subtração", multiplication:"Multiplicação",
-        division:"Divisão", modulo:"Módulo", basic:"Básico", standard:"Padrão"
+        counting:"Contagem", addition:"Adição", subtraction:"Subtração", make10:"Completar 10",
+        commute:"Lei Comutativa", subprop:"Propriedade da Subtração", multiplication:"Multiplicação",
+        division:"Divisão", modulo:"Módulo", fourops:"Quatro Operações", basic:"Básico", standard:"Padrão",
+        intro_make10:"Método de Completar 10", intro_commute:"Lei Comutativa da Adição", intro_subprop:"Propriedade da Subtração",
+        intro_fourops:"As Quatro Operações Aritméticas",
+        desc_make10:"Aprenda a quebrar números para formar 10 e depois somar o resto. Exemplo: 8 + 5 = 8 + 2 + 3 = 10 + 3 = 13.",
+        desc_commute:"A ordem da adição não muda a soma: a + b = b + a. Exemplo: 3 + 7 = 7 + 3 = 10.",
+        desc_subprop:"Subtração é o inverso da adição. Se a + b = c, então c − b = a. Pratique fatos relacionados.",
+        desc_fourops:"Misture +, −, ×, ÷ em um problema. Ordem: × e ÷ antes de + e − (da esquerda para a direita).",
+        how_make10:"Veja quanto falta para 10. Divida o segundo número. Some até 10, depois some o que sobrou.",
+        how_commute:"Troque os dois números. A resposta continua igual. Reconheça pares iguais.",
+        how_subprop:"Use o fato de adição relacionado. Se 6 + 3 = 9, então 9 − 3 = 6 e 9 − 6 = 3.",
+        how_fourops:"Faça multiplicação e divisão primeiro, depois adição e subtração, da esquerda para a direita."
       },
       "zh-CN": {
         select_title:"谁在玩？", select_subtitle:"选择你的名字开始", tap_to_enter:"点击进入",
@@ -602,8 +624,19 @@
         how_mul:"乘法是重复的加法。3 × 4 就是 3+3+3+3 = 12。",
         how_div:"除法是把数字分成相等的组。只出现能整除的题目。",
         how_mod:"取余是找剩下的部分。例如：10 ÷ 3 = 3 组还剩 1 → 10 mod 3 = 1。",
-        counting:"数数", addition:"加法", subtraction:"减法", multiplication:"乘法",
-        division:"除法", modulo:"取余", basic:"基础", standard:"标准"
+        counting:"数数", addition:"加法", subtraction:"减法", make10:"凑十法",
+        commute:"加法交换律", subprop:"减法性质", multiplication:"乘法",
+        division:"除法", modulo:"取余", fourops:"四则运算", basic:"基础", standard:"标准",
+        intro_make10:"凑十法", intro_commute:"加法交换律", intro_subprop:"减法性质",
+        intro_fourops:"四则运算",
+        desc_make10:"学习把数字拆开，先凑成 10，再加剩下的。例如：8 + 5 = 8 + 2 + 3 = 10 + 3 = 13。",
+        desc_commute:"加法交换顺序，和不变：a + b = b + a。例如：3 + 7 = 7 + 3 = 10。",
+        desc_subprop:"减法是加法的逆运算。如果 a + b = c，那么 c − b = a。练习相关算式。",
+        desc_fourops:"在一道题里混合 +, −, ×, ÷。记住顺序：先乘除，后加减（从左到右）。",
+        how_make10:"看第一个数还差多少到 10。把第二个数拆开。先加到 10，再加剩下的。",
+        how_commute:"交换两个数的位置。答案不变。练习认出相等的算式。",
+        how_subprop:"用相关的加法。如果知道 6 + 3 = 9，那么 9 − 3 = 6，9 − 6 = 3。",
+        how_fourops:"先做乘法和除法，再做加法和减法，从左到右计算。"
       },
       "zh-TW": {
         select_title:"誰在玩？", select_subtitle:"選擇你的名字開始", tap_to_enter:"點擊進入",
@@ -636,8 +669,19 @@
         how_mul:"乘法是重複的加法。3 × 4 就是 3+3+3+3 = 12。",
         how_div:"除法是把數字分成相等的組。只出現能整除的題目。",
         how_mod:"取餘是找剩下的部分。例如：10 ÷ 3 = 3 組還剩 1 → 10 mod 3 = 1。",
-        counting:"數數", addition:"加法", subtraction:"減法", multiplication:"乘法",
-        division:"除法", modulo:"取餘", basic:"基礎", standard:"標準"
+        counting:"數數", addition:"加法", subtraction:"減法", make10:"湊十法",
+        commute:"加法交換律", subprop:"減法性質", multiplication:"乘法",
+        division:"除法", modulo:"取餘", fourops:"四則運算", basic:"基礎", standard:"標準",
+        intro_make10:"湊十法", intro_commute:"加法交換律", intro_subprop:"減法性質",
+        intro_fourops:"四則運算",
+        desc_make10:"學習把數字拆開，先湊成 10，再加剩下的。例如：8 + 5 = 8 + 2 + 3 = 10 + 3 = 13。",
+        desc_commute:"加法交換順序，和不變：a + b = b + a。例如：3 + 7 = 7 + 3 = 10。",
+        desc_subprop:"減法是加法的逆運算。如果 a + b = c，那麼 c − b = a。練習相關算式。",
+        desc_fourops:"在一道題裡混合 +, −, ×, ÷。記住順序：先乘除，後加減（從左到右）。",
+        how_make10:"看第一個數還差多少到 10。把第二個數拆開。先加到 10，再加剩下的。",
+        how_commute:"交換兩個數的位置。答案不變。練習認出相等的算式。",
+        how_subprop:"用相關的加法。如果知道 6 + 3 = 9，那麼 9 − 3 = 6，9 − 6 = 3。",
+        how_fourops:"先做乘法和除法，再做加法和減法，從左到右計算。"
       }
     };
 
@@ -661,7 +705,7 @@
 
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
-    const STORAGE_SCORES = 'points_v001', STORAGE_CHAT = 'chat_v010', STORAGE_PROGRESS = 'world_progress_v030';
+    const STORAGE_SCORES = 'points_v001', STORAGE_CHAT = 'chat_v010', STORAGE_PROGRESS = 'world_progress_v040';
 
     let currentUser = null, isUnlocked = false, scores = {sean:0,kayla:0,happy:0,sisi:0}, messages = [], currentTab = 'board', progress = { completed: 0 };
 
@@ -676,12 +720,18 @@
 
     function generateLessons() {
       const lessons = []; let id = 0;
-      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'count', zone:'tree', titleKey:'counting', num:i+1, types:1+Math.min(2,Math.floor(i/4)), maxCount:3+Math.floor(i/3) });
-      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'add', zone:'tree', titleKey:'addition', num:i+1, max:5+i*2 });
-      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'sub', zone:'tree', titleKey:'subtraction', num:i+1, max:8+i*2 });
-      for (let i=0;i<12;i++) lessons.push({ id:id++, type:'mul', zone:'sky', titleKey:'multiplication', num:i+1, level:i });
+      // TREE ZONE (bottom → up)
+      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'count', zone:'tree', titleKey:'counting', num:i+1, types:1+Math.min(2,Math.floor(i/3)), maxCount:3+Math.floor(i/2) });
+      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'add', zone:'tree', titleKey:'addition', num:i+1, max:5+i*2 });
+      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'sub', zone:'tree', titleKey:'subtraction', num:i+1, max:8+i*2 });
+      for (let i=0;i<6;i++) lessons.push({ id:id++, type:'make10', zone:'tree', titleKey:'make10', num:i+1, level:i });
+      for (let i=0;i<6;i++) lessons.push({ id:id++, type:'commute', zone:'tree', titleKey:'commute', num:i+1, level:i });
+      for (let i=0;i<6;i++) lessons.push({ id:id++, type:'subprop', zone:'tree', titleKey:'subprop', num:i+1, level:i });
+      // SKY ZONE
+      for (let i=0;i<10;i++) lessons.push({ id:id++, type:'mul', zone:'sky', titleKey:'multiplication', num:i+1, level:i });
       for (let i=0;i<8;i++) lessons.push({ id:id++, type:'div', zone:'sky', titleKey:'division', num:i+1, level:i });
-      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'mod', zone:'sky', titleKey:'modulo', num:i+1, level:i });
+      for (let i=0;i<6;i++) lessons.push({ id:id++, type:'mod', zone:'sky', titleKey:'modulo', num:i+1, level:i });
+      for (let i=0;i<8;i++) lessons.push({ id:id++, type:'fourops', zone:'sky', titleKey:'fourops', num:i+1, level:i });
       return lessons;
     }
     const LESSONS = generateLessons();
@@ -750,7 +800,7 @@
       container.innerHTML = '';
 
       const nextIdx = progress.completed;
-      const currentZone = nextIdx < 36 ? 'tree' : 'sky';
+      const currentZone = nextIdx < 42 ? 'tree' : 'sky';
       document.getElementById('zone-badge').textContent = currentZone === 'tree' ? t('tree_zone') : t('sky_zone');
       document.getElementById('zone-badge').style.background = currentZone === 'tree' ? 'rgba(45,106,79,0.5)' : 'rgba(76,201,240,0.35)';
       document.getElementById('zone-badge').style.color = currentZone === 'tree' ? '#95d5b2' : '#e0f7fa';
@@ -776,7 +826,7 @@
       skySec.appendChild(clouds);
 
       // Sky lessons: highest number first so it sits at the very top
-      for (let i = LESSONS.length - 1; i >= 36; i--) {
+      for (let i = LESSONS.length - 1; i >= 42; i--) {
         skySec.appendChild(createNode(i));
       }
       container.appendChild(skySec);
@@ -797,7 +847,7 @@
       treeSec.appendChild(stick);
 
       // Tree lessons: highest tree lesson first, lesson 0 (Counting 1) last → sits at bottom
-      for (let i = 35; i >= 0; i--) {
+      for (let i = 41; i >= 0; i--) {
         treeSec.appendChild(createNode(i));
       }
       container.appendChild(treeSec);
@@ -862,9 +912,52 @@
       }
       if (les.type==='add') { const a=1+Math.floor(Math.random()*les.max), b=1+Math.floor(Math.random()*les.max); return {type:'add',a,b,answer:a+b}; }
       if (les.type==='sub') { let a=2+Math.floor(Math.random()*les.max), b=1+Math.floor(Math.random()*a); return {type:'sub',a,b,answer:a-b}; }
+      if (les.type==='make10') {
+        // first number 6-9, second 3-9 so need to make ten
+        const a = 6 + Math.floor(Math.random()*4);
+        const need = 10 - a;
+        const extra = 1 + Math.floor(Math.random()*(3+les.level));
+        const b = need + extra;
+        return {type:'make10', a, b, need, extra, answer: a+b};
+      }
+      if (les.type==='commute') {
+        const a = 2 + Math.floor(Math.random()*12);
+        const b = 2 + Math.floor(Math.random()*12);
+        // ask for the swapped sum (same answer) or verify equality
+        return {type:'commute', a, b, answer: a+b};
+      }
+      if (les.type==='subprop') {
+        const a = 3 + Math.floor(Math.random()*10);
+        const b = 1 + Math.floor(Math.random()*a);
+        const c = a + b;
+        // ask c - b = a  or  c - a = b
+        if (Math.random() < 0.5) return {type:'subprop', expr: c+' − '+b, answer: a, related: a+' + '+b+' = '+c};
+        return {type:'subprop', expr: c+' − '+a, answer: b, related: a+' + '+b+' = '+c};
+      }
       if (les.type==='mul') { const a=1+Math.floor(Math.random()*9), b=1+Math.floor(Math.random()*9); return {type:'mul',a,b,answer:a*b}; }
       if (les.type==='div') { const b=2+Math.floor(Math.random()*8), ans=2+Math.floor(Math.random()*9); return {type:'div',a:b*ans,b,answer:ans}; }
       if (les.type==='mod') { const b=2+Math.floor(Math.random()*9), a=b+Math.floor(Math.random()*b*3); return {type:'mod',a,b,answer:a%b}; }
+      if (les.type==='fourops') {
+        // patterns: a×b+c, a+b×c, a×b−c, (simple left-to-right with × first)
+        const mode = Math.floor(Math.random()*4);
+        let a,b,c,d,expr,answer;
+        if (mode===0) { // a × b + c
+          a=2+Math.floor(Math.random()*6); b=2+Math.floor(Math.random()*6); c=1+Math.floor(Math.random()*12);
+          expr = a+' × '+b+' + '+c; answer = a*b + c;
+        } else if (mode===1) { // a + b × c
+          a=1+Math.floor(Math.random()*15); b=2+Math.floor(Math.random()*6); c=2+Math.floor(Math.random()*6);
+          expr = a+' + '+b+' × '+c; answer = a + b*c;
+        } else if (mode===2) { // a × b − c (ensure non-negative)
+          a=3+Math.floor(Math.random()*6); b=2+Math.floor(Math.random()*6); c=1+Math.floor(Math.random()*(a*b-1));
+          expr = a+' × '+b+' − '+c; answer = a*b - c;
+        } else { // a × b ÷ d (exact)
+          a=2+Math.floor(Math.random()*6); b=2+Math.floor(Math.random()*6);
+          const prod = a*b; const divisors=[2,3,4,5,6].filter(x=>prod%x===0 && x<prod);
+          d = divisors.length ? divisors[Math.floor(Math.random()*divisors.length)] : 2;
+          expr = a+' × '+b+' ÷ '+d; answer = (a*b)/d;
+        }
+        return {type:'fourops', expr, answer};
+      }
       return {type:'add',a:1,b:1,answer:2};
     }
 
@@ -914,10 +1007,14 @@
         let expr = '';
         if (q.type==='add') expr = `${q.a} + ${q.b} = ${q.answer}`;
         if (q.type==='sub') expr = `${q.a} − ${q.b} = ${q.answer}`;
+        if (q.type==='make10') expr = `${q.a} + ${q.b} = ${q.a} + ${q.need} + ${q.extra} = 10 + ${q.extra} = ${q.answer}`;
+        if (q.type==='commute') expr = `${q.a} + ${q.b} = ${q.b} + ${q.a} = ${q.answer}`;
+        if (q.type==='subprop') expr = `${q.related}  →  ${q.expr} = ${q.answer}`;
         if (q.type==='mul') expr = `${q.a} × ${q.b} = ${q.answer}`;
         if (q.type==='div') expr = `${q.a} ÷ ${q.b} = ${q.answer}`;
         if (q.type==='mod') expr = `${q.a} ...... ${q.b} = ${q.answer}`;
-        el.innerHTML = `<div class="lesson-main-text" style="font-size:2rem;margin:20px 0">${expr}</div>`;
+        if (q.type==='fourops') expr = `${q.expr} = ${q.answer}`;
+        el.innerHTML = `<div class="lesson-main-text" style="font-size:1.6rem;margin:20px 0">${expr}</div>`;
       }
     }
     function renderQuestion(q, el) {
@@ -933,9 +1030,13 @@
         let expr = '';
         if (q.type==='add') expr = `${q.a} + ${q.b} = ?`;
         if (q.type==='sub') expr = `${q.a} − ${q.b} = ?`;
+        if (q.type==='make10') expr = `${q.a} + ${q.b} = ?`;
+        if (q.type==='commute') expr = `${q.a} + ${q.b} = ${q.b} + ${q.a} = ?`;
+        if (q.type==='subprop') expr = `${q.expr} = ?`;
         if (q.type==='mul') expr = `${q.a} × ${q.b} = ?`;
         if (q.type==='div') expr = `${q.a} ÷ ${q.b} = ?`;
         if (q.type==='mod') expr = `${q.a} ...... ${q.b} = ?`;
+        if (q.type==='fourops') expr = `${q.expr} = ?`;
         el.innerHTML = `<div class="lesson-main-text">${expr}</div><div class="calc-display" id="calc-display">0</div><div class="calc-grid"><button class="calc-key" onclick="calcPress('1')">1</button><button class="calc-key" onclick="calcPress('2')">2</button><button class="calc-key" onclick="calcPress('3')">3</button><button class="calc-key" onclick="calcPress('4')">4</button><button class="calc-key" onclick="calcPress('5')">5</button><button class="calc-key" onclick="calcPress('6')">6</button><button class="calc-key" onclick="calcPress('7')">7</button><button class="calc-key" onclick="calcPress('8')">8</button><button class="calc-key" onclick="calcPress('9')">9</button><button class="calc-key" onclick="calcPress('C')">C</button><button class="calc-key" onclick="calcPress('0')">0</button><button class="calc-key" onclick="calcPress('⌫')">⌫</button></div>`;
         window._calcVal = '0';
       }
