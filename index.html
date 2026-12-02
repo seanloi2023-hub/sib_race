@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Points + World v0.3.1</title>
+  <title>Sib Race</title>
   <style>
     :root {
       --bg: #0f0f13; --card-bg: #1a1a24; --text: #f0f0f5; --muted: #8a8a9a;
@@ -613,7 +613,7 @@
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
   </div>
 
-  <div class="version">v.0.4.3</div>
+  <div class="version">v.0.5.2</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1234,12 +1234,61 @@
     function nextStep(){ lessonState.step++; renderLessonStep(); }
     function finishLesson(){ const n = (lessonState && lessonState.earned) || 5; closeLesson(); renderTree(); if(currentTab==='board') renderCards(); showToast(t('points_earned',{n})); }
 
-    function openChat(){ loadChat(); renderChat(true); document.getElementById('chat-overlay').classList.add('open'); }
-    function closeChat(){ document.getElementById('chat-overlay').classList.remove('open'); }
-    function sendMessage(){
-      if(!currentUser) return; const input=document.getElementById('chat-input'); const text=input.value.trim(); if(!text) return;
-      messages.push({id:Date.now(),user:currentUser,text,time:new Date().toISOString()});
-      if(messages.length>200) messages=messages.slice(-200); saveChat(); input.value=''; renderChat(true);
+    const CHAT_URL = 'https://reqres.in/api/collections/messages/records';
+    const CHAT_KEY = 'pro_0e3c6635ddb11fa2a8ed18e695310f58e87fb103e99d9b90163cdfc023f03f00';
+    let chatTimer = null;
+
+    function openChat() {
+      document.getElementById('chat-overlay').classList.add('open');
+      refreshChat(true);
+      clearInterval(chatTimer);
+      chatTimer = setInterval(() => refreshChat(false), 2500);
+    }
+    function closeChat() {
+      clearInterval(chatTimer);
+      chatTimer = null;
+      document.getElementById('chat-overlay').classList.remove('open');
+    }
+    async function refreshChat(scroll) {
+      const box = document.getElementById('chat-messages');
+      const nearBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      try {
+        const res = await fetch(CHAT_URL + '?limit=100', { headers: { 'x-api-key': CHAT_KEY } });
+        if (!res.ok) throw new Error('bad');
+        const data = await res.json();
+        const rows = Array.isArray(data.data) ? data.data : [];
+        messages = rows.map(r => ({
+          id: r.id,
+          user: r.data && r.data.user,
+          text: r.data && r.data.text,
+          time: (r.data && r.data.time) || r.created_at
+        })).filter(m => m.user && m.text);
+        messages.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+        renderChat(scroll || nearBottom);
+      } catch (e) {
+        if (box && !messages.length) {
+          box.innerHTML = '<div class="empty-chat">Shared chat is unavailable right now.</div>';
+        }
+      }
+    }
+    async function sendMessage() {
+      if (!currentUser) return;
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      try {
+        const res = await fetch(CHAT_URL, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': CHAT_KEY },
+          body: JSON.stringify({ data: { user: currentUser, text, time: new Date().toISOString() } })
+        });
+        if (!res.ok) throw new Error('send');
+        await refreshChat(true);
+      } catch (e) {
+        showToast('Could not send');
+        input.value = text;
+      }
     }
     function renderChat(scroll){
       const c=document.getElementById('chat-messages'), cnt=document.getElementById('chat-count');
@@ -1262,7 +1311,7 @@
       applyLanguage();
     });
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeChat(); closeSettings(); } });
-    loadScores(); loadChat(); loadProgress();
+    loadScores(); loadProgress();
   </script>
 </body>
 </html>
