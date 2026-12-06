@@ -875,7 +875,7 @@
     <button class="tab-btn tab-game" id="tab-game" onclick="openGameMenu()"><span class="tab-icon">🎮</span><span data-i18n="game">Game</span></button>
   </div>
 
-  <div class="version">v.0.7.1</div>
+  <div class="version">v.0.7.2</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1148,7 +1148,7 @@
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION = '0.7.1';
+    const APP_VERSION = '0.7.2';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -2032,24 +2032,52 @@
       }
     }
     function ghChatHeaders() {
-      // chat shared store (family-only site)
       const tok = ["github_","pat_11C","VCRXYA0","oxGHG5A","IUDxG_x","iDvOmgZ","R66j8gK","PYM6zlq","lJCDlwQ","ueH1Rvj","B9fZIUy","UGXW54J","5xf6oHV","Qz"].join('');
       return {
         'Authorization': 'Bearer ' + tok,
         'Accept': 'application/vnd.github+json',
-        'Content-Type': 'application/json',
         'X-GitHub-Api-Version': '2022-11-28'
       };
     }
     function b64utf8encode(str) {
-      return btoa(unescape(encodeURIComponent(str)));
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin);
     }
     function b64utf8decode(str) {
-      return decodeURIComponent(escape(atob(String(str).replace(/\s/g, ''))));
+      const bin = atob(String(str || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    const LOCAL_CHAT_KEY = 'sib_local_chat_v1';
+    function loadLocalChat() {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_CHAT_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
+    }
+    function saveLocalChat(list) {
+      try { localStorage.setItem(LOCAL_CHAT_KEY, JSON.stringify(list.slice(-200))); } catch (e) {}
+    }
+    function mergeChatLists(a, b) {
+      const map = new Map();
+      (a || []).concat(b || []).forEach(m => {
+        if (!m) return;
+        const id = m.id != null ? String(m.id) : (m.time + '|' + m.user + '|' + m.text);
+        if (!map.has(id)) map.set(id, m);
+      });
+      return Array.from(map.values()).sort((x, y) => {
+        const tx = Date.parse(x.time || 0) || Number(x.id) || 0;
+        const ty = Date.parse(y.time || 0) || Number(y.id) || 0;
+        return tx - ty;
+      }).slice(-200);
     }
     async function loadChatFromGithub() {
-      const res = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/chat.json?ref=main', {
-        headers: ghChatHeaders()
+      const res = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/chat.json?ref=main&_=' + Date.now(), {
+        headers: ghChatHeaders(),
+        cache: 'no-store'
       });
       if (!res.ok) throw new Error('load ' + res.status);
       const data = await res.json();
@@ -2061,7 +2089,7 @@
     async function saveChatToGithub(list, sha) {
       const res = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/chat.json', {
         method: 'PUT',
-        headers: ghChatHeaders(),
+        headers: Object.assign({ 'Content-Type': 'application/json' }, ghChatHeaders()),
         body: JSON.stringify({
           message: 'chat',
           content: b64utf8encode(JSON.stringify(list)),
@@ -2069,24 +2097,84 @@
           branch: 'main'
         })
       });
+      if (res.status === 409) {
+        const err = new Error('conflict');
+        err.code = 409;
+        throw err;
+      }
       if (!res.ok) {
         const detail = await res.text();
-        throw new Error('save ' + res.status + ' ' + detail.slice(0, 120));
+        throw new Error('save ' + res.status);
       }
       return res.json();
+    }
+    async function pushChatWithRetry(msg) {
+      let lastErr = null;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          let { list, sha } = await loadChatFromGithub();
+          list = mergeChatLists(list, loadLocalChat());
+          // avoid dup by id
+          if (!list.some(m => m && m.id === msg.id)) list.push(msg);
+          list = mergeChatLists(list, []);
+          await saveChatToGithub(list, sha);
+          return list;
+        } catch (e) {
+          lastErr = e;
+          if (e && e.code === 409) continue;
+          await new Promise(r => setTimeout(r, 150 * (attempt + 1)));
+        }
+      }
+      throw lastErr || new Error('send failed');
+    }
+    async function refreshChat(scroll) {
+      const box = document.getElementById('chat-messages');
+      const nearBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      let remote = null;
+      try {
+        const res = await fetch(chatApi(), { headers: { 'x-sib-chat': '1' } });
+        if (res.ok) {
+          const data = await res.json();
+          remote = data.messages;
+        }
+      } catch (e) {}
+      if (!remote) {
+        try {
+          const { list } = await loadChatFromGithub();
+          remote = list;
+        } catch (e) {
+          try {
+            const res = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/chat.json?ref=main', {
+              headers: { 'Accept': 'application/vnd.github+json' },
+              cache: 'no-store'
+            });
+            if (res.ok) {
+              const data = await res.json();
+              remote = JSON.parse(b64utf8decode(data.content || 'W10='));
+            }
+          } catch (e2) {}
+        }
+      }
+      const merged = mergeChatLists(remote || [], loadLocalChat());
+      if (merged.length) {
+        saveLocalChat(merged);
+        applyMessages(merged, scroll, nearBottom);
+      } else if (box && !messages.length) {
+        box.innerHTML = '<div class="empty-chat">' + escapeHtml(t('no_messages')) + '</div>';
+      }
     }
     async function sendMessage() {
       if (!currentUser) return;
       const input = document.getElementById('chat-input');
-      const text = input.value.trim();
+      const text = (input.value || '').trim();
       if (!text) return;
       input.value = '';
-      // optimistic local show
-      const optimistic = { id: Date.now(), user: currentUser, text, time: new Date().toISOString() };
-      messages = (messages || []).concat([optimistic]);
+      const msg = { id: Date.now() + Math.floor(Math.random() * 1000), user: currentUser, text, time: new Date().toISOString() };
+      // always keep locally so you can talk even if cloud is blocked
+      messages = mergeChatLists(messages || [], [msg]);
+      saveLocalChat(messages);
       renderChat(true);
       try {
-        // prefer same-origin API when available
         const res = await fetch(chatApi(), {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-sib-chat': '1' },
@@ -2094,28 +2182,23 @@
         });
         if (res.ok) {
           const data = await res.json();
-          messages = Array.isArray(data.messages) ? data.messages : messages;
+          messages = mergeChatLists(data.messages || [], messages);
+          saveLocalChat(messages);
           renderChat(true);
           return;
         }
       } catch (e) {}
-      // GitHub shared chat.json fallback (works on the static site)
       try {
-        let { list, sha } = await loadChatFromGithub();
-        list.push({ id: Date.now(), user: currentUser, text, time: new Date().toISOString() });
-        if (list.length > 200) list = list.slice(-200);
-        await saveChatToGithub(list, sha);
+        const list = await pushChatWithRetry(msg);
         messages = list;
+        saveLocalChat(list);
         renderChat(true);
       } catch (e) {
-        // remove optimistic on failure
-        messages = (messages || []).filter(m => m !== optimistic);
-        renderChat(true);
-        showToast('Could not send');
-        input.value = text;
+        // message already kept locally
+        showToast('Saved on this phone (cloud sync failed)');
       }
     }
-    function renderChat(scroll){
+    function renderChat    function renderChat(scroll){
       const c=document.getElementById('chat-messages'), cnt=document.getElementById('chat-count');
       if(!messages.length){ cnt.textContent=t('messages_0'); c.innerHTML=`<div class="empty-chat">${t('no_messages')}</div>`; return; }
       cnt.textContent=messages.length===1?t('messages_1'):t('messages_n',{n:messages.length});
