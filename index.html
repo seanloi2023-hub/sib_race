@@ -519,12 +519,13 @@
     }
     .game-btn:hover { filter: brightness(1.08); }
     .game-bar {
-      width: 100%; max-width: 960px; margin-top: 18px; display: none;
+      width: 100%; max-width: 960px; margin-top: 16px; display: none;
+      flex-wrap: wrap; gap: 10px; align-items: center;
     }
-    .game-bar.show { display: block; }
+    .game-bar.show { display: flex; }
     .game-bar .game-btn {
-      width: 100%; padding: 16px 18px; border-radius: 18px;
-      font-size: 1.05rem; box-shadow: 0 10px 28px rgba(201,24,74,0.35);
+      width: auto; padding: 10px 16px; border-radius: 14px;
+      font-size: 0.9rem; box-shadow: none;
     }
     #game-menu-overlay, #rp-setup-overlay, #rp-play-overlay, #rp-result-overlay {
       position: fixed; inset: 0; z-index: 2200; display: none;
@@ -778,7 +779,7 @@
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
   </div>
 
-  <div class="version">v.0.6.3</div>
+  <div class="version">v.0.6.4</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1010,7 +1011,7 @@
 
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
-    const APP_VERSION = '0.6.3';
+    const APP_VERSION = '0.6.4';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
