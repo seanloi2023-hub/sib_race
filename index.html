@@ -513,20 +513,13 @@
 
 
     /* ===== Red Pocket Game ===== */
-    .game-btn {
-      background: linear-gradient(135deg, #ff4d6d, #c9184a);
-      border: none; color: white; font-weight: 700;
+    .tab-btn.tab-game {
+      display: none;
+      color: #ff8fa3;
     }
-    .game-btn:hover { filter: brightness(1.08); }
-    .game-bar {
-      width: 100%; max-width: 960px; margin-top: 16px; display: none;
-      flex-wrap: wrap; gap: 10px; align-items: center;
-    }
-    .game-bar.show { display: flex; }
-    .game-bar .game-btn {
-      width: auto; padding: 10px 16px; border-radius: 14px;
-      font-size: 0.9rem; box-shadow: none;
-    }
+    .tab-btn.tab-game.show { display: flex; }
+    .tab-btn.tab-game:hover { background: rgba(255,77,109,0.18); color: #ffb3c1; }
+
     #game-menu-overlay, #rp-setup-overlay, #rp-play-overlay, #rp-result-overlay {
       position: fixed; inset: 0; z-index: 2200; display: none;
       align-items: center; justify-content: center;
@@ -668,9 +661,6 @@
       <button class="btn unlocked" id="lock-btn" style="display:none" onclick="lockEditing()" data-i18n="lock">Lock</button>
     </div>
     <div class="scores-grid" id="scores-grid"></div>
-    <div class="game-bar" id="game-bar">
-      <button class="btn game-btn" id="game-btn" onclick="openGameMenu()">🎮 <span data-i18n="game">Game</span></button>
-    </div>
   </div>
 
   <div id="world-screen" class="screen">
@@ -777,9 +767,10 @@
   <div class="tab-bar" id="tab-bar" style="display:none">
     <button class="tab-btn active" id="tab-board" onclick="switchTab('board')"><span class="tab-icon">🏆</span><span data-i18n="tab_board">Board</span></button>
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
+    <button class="tab-btn tab-game" id="tab-game" onclick="openGameMenu()"><span class="tab-icon">🎮</span><span data-i18n="game">Game</span></button>
   </div>
 
-  <div class="version">v.0.6.4</div>
+  <div class="version">v.0.6.5</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1011,7 +1002,7 @@
 
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
-    const APP_VERSION = '0.6.4';
+    const APP_VERSION = '0.6.5';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1081,15 +1072,15 @@
     function updateAdminUI() {
       const status=document.getElementById('admin-status'), text=document.getElementById('admin-text');
       const form=document.getElementById('password-form'), lockBtn=document.getElementById('lock-btn');
-      const gameBar=document.getElementById('game-bar');
+      const gameTab=document.getElementById('tab-game');
       if (isUnlocked) {
         status.classList.add('unlocked'); text.textContent=t('editing_unlocked');
         form.style.display='none'; lockBtn.style.display='inline-block';
-        if (gameBar) gameBar.classList.add('show');
+        if (gameTab) gameTab.classList.add('show');
       } else {
         status.classList.remove('unlocked'); text.textContent=t('editing_locked');
         form.style.display='flex'; lockBtn.style.display='none';
-        if (gameBar) gameBar.classList.remove('show');
+        if (gameTab) gameTab.classList.remove('show');
       }
     }
     function changeScore(id, dir) {
