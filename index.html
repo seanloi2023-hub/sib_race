@@ -520,6 +520,67 @@
     .tab-btn.tab-game.show { display: flex; }
     .tab-btn.tab-game:hover { background: rgba(255,77,109,0.18); color: #ffb3c1; }
 
+    .admin-bar.dev-unlocked { border-color: rgba(255,209,102,0.35); }
+    .dev-form { display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .dev-form.show { display: flex; }
+    .dev-form input {
+      background: #12121a; border: 1px solid rgba(255,255,255,0.1); color: var(--text);
+      padding: 9px 14px; border-radius: 12px; font-size: 0.95rem; width: 130px; outline: none;
+    }
+    .dev-form button {
+      background: #ffd166; color: #0f0f13; border: none; padding: 9px 16px; border-radius: 12px;
+      font-weight: 700; cursor: pointer;
+    }
+    .btn.dev-lock {
+      background: rgba(255,209,102,0.15); border-color: rgba(255,209,102,0.35); color: #ffd166;
+    }
+    .dev-bar {
+      width: 100%; max-width: 960px; margin-top: 16px; display: none;
+      flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .dev-bar.show { display: flex; }
+    .dev-bar .dev-open-btn {
+      padding: 10px 16px; border-radius: 14px; font-size: 0.9rem; font-weight: 700;
+      border: none; cursor: pointer;
+      background: linear-gradient(135deg, #ffd166, #f4a261); color: #0f0f13;
+    }
+    .msg-text .ban-hit {
+      background: rgba(255,77,109,0.35); color: #ffb3c1; border-radius: 4px;
+      padding: 0 3px; font-weight: 700;
+    }
+    .dev-panel .dev-section { margin-bottom: 18px; }
+    .dev-panel .dev-section h3 {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 10px;
+    }
+    .dev-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dev-actions button {
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .dev-actions .dev-refresh { background: #5b8def; color: #fff; }
+    .dev-actions .dev-auto { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid rgba(255,255,255,0.12); }
+    .dev-actions .dev-auto.on { background: rgba(6,214,160,0.2); color: #06d6a0; border-color: rgba(6,214,160,0.4); }
+    .ban-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .ban-row input {
+      flex: 1; background: #12121a; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; color: var(--text); padding: 10px 12px; outline: none;
+    }
+    .ban-row button {
+      background: var(--accent); color: #fff; border: none; border-radius: 12px;
+      padding: 10px 14px; font-weight: 700; cursor: pointer;
+    }
+    .ban-list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 160px; overflow-y: auto; }
+    .ban-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #12121a; border: 1px solid rgba(255,77,109,0.35);
+      border-radius: 999px; padding: 6px 10px; font-size: 0.85rem; font-weight: 600;
+    }
+    .ban-chip button {
+      border: none; background: transparent; color: #ff8fa3; cursor: pointer;
+      font-size: 0.95rem; line-height: 1; padding: 0 2px;
+    }
+
     #game-menu-overlay, #rp-setup-overlay, #rp-play-overlay, #rp-result-overlay {
       position: fixed; inset: 0; z-index: 2200; display: none;
       align-items: center; justify-content: center;
@@ -652,15 +713,23 @@
         <button class="btn" onclick="switchUser()" data-i18n="switch_user">Switch user</button>
       </div>
     </div>
-    <div class="admin-bar">
+    <div class="admin-bar" id="admin-bar">
       <div class="admin-status" id="admin-status"><span class="dot"></span><span id="admin-text" data-i18n="editing_locked">Editing locked</span></div>
       <div class="password-form" id="password-form">
         <input type="password" id="pw-input" placeholder="Password" data-i18n-placeholder="password">
         <button onclick="tryUnlock()" data-i18n="unlock">Unlock</button>
       </div>
+      <div class="dev-form" id="dev-form">
+        <input type="password" id="dev-pw-input" placeholder="Dev code" data-i18n-placeholder="dev_code" autocomplete="off">
+        <button type="button" onclick="tryUnlockDev()" data-i18n="unlock_dev">Unlock Dev</button>
+      </div>
       <button class="btn unlocked" id="lock-btn" style="display:none" onclick="lockEditing()" data-i18n="lock">Lock</button>
+      <button class="btn dev-lock" id="dev-lock-btn" style="display:none" onclick="lockDev()" data-i18n="lock_dev">Lock Dev</button>
     </div>
     <div class="scores-grid" id="scores-grid"></div>
+    <div class="dev-bar" id="dev-bar">
+      <button type="button" class="dev-open-btn" id="dev-open-btn" onclick="openDevPanel()">🛠️ <span data-i18n="dev_tools">Dev</span></button>
+    </div>
   </div>
 
   <div id="world-screen" class="screen">
@@ -764,13 +833,49 @@
     </div>
   </div>
 
+
+  <div id="dev-overlay" class="overlay">
+    <div class="overlay-backdrop" onclick="closeDevPanel()"></div>
+    <div class="overlay-panel dev-panel" id="dev-panel" style="max-height:min(640px,88vh)">
+      <div class="overlay-header">
+        <span data-i18n="dev_tools">Dev Tools</span>
+        <button class="overlay-close" onclick="closeDevPanel()">✕</button>
+      </div>
+      <div class="settings-body" style="overflow-y:auto">
+        <div class="dev-section">
+          <h3 data-i18n="dev_refresh_title">Force refresh</h3>
+          <p class="hint" style="margin-bottom:10px" data-i18n="dev_refresh_hint">Tell every device to reload the newest version.</p>
+          <div class="dev-actions">
+            <button type="button" class="dev-refresh" onclick="forceRefreshEveryone()" data-i18n="dev_refresh_btn">Refresh everyone</button>
+          </div>
+        </div>
+        <div class="dev-section">
+          <h3 data-i18n="dev_auto_rp_title">Auto Red Pocket</h3>
+          <p class="hint" style="margin-bottom:10px" data-i18n="dev_auto_rp_hint">Clicks the pocket very fast during an event (real clicks, not free points).</p>
+          <div class="dev-actions">
+            <button type="button" class="dev-auto" id="dev-auto-btn" onclick="toggleAutoRp()" data-i18n="dev_auto_off">Auto click: Off</button>
+          </div>
+        </div>
+        <div class="dev-section">
+          <h3 data-i18n="dev_ban_title">Banned chat words</h3>
+          <p class="hint" style="margin-bottom:10px" data-i18n="dev_ban_hint">Whole words only. "talk" will not match "talkative". Symbols allowed.</p>
+          <div class="ban-row">
+            <input type="text" id="ban-input" maxlength="40" data-i18n-placeholder="dev_ban_placeholder" placeholder="Add a word or symbol">
+            <button type="button" onclick="addBannedWord()" data-i18n="dev_ban_add">Add</button>
+          </div>
+          <div class="ban-list" id="ban-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-bar" id="tab-bar" style="display:none">
     <button class="tab-btn active" id="tab-board" onclick="switchTab('board')"><span class="tab-icon">🏆</span><span data-i18n="tab_board">Board</span></button>
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
     <button class="tab-btn tab-game" id="tab-game" onclick="openGameMenu()"><span class="tab-icon">🎮</span><span data-i18n="game">Game</span></button>
   </div>
 
-  <div class="version">v.0.6.6</div>
+  <div class="version">v.0.7.0</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -825,7 +930,17 @@
         start_event:"Start Event", join_red_pocket:"Join Red Pocket!",
         leaderboard:"Leaderboard", rp_result_hint:"Clicks become points!",
         done:"Done", rp_playing:"Playing as {name}", rp_clicks_n:"{n} clicks",
-        rp_started:"Red Pocket started!", rp_ended:"Time's up!"
+        rp_started:"Red Pocket started!", rp_ended:"Time's up!",
+        unlock_dev:"Unlock Dev", lock_dev:"Lock Dev", dev_code:"Dev code",
+        dev_tools:"Dev Tools", editing_dev:"Dev mode unlocked",
+        unlocked_dev_toast:"Dev mode on ✓", locked_dev_toast:"Dev mode locked",
+        wrong_dev_code:"Wrong dev code",
+        dev_refresh_title:"Force refresh", dev_refresh_hint:"Tell every device to reload the newest version.",
+        dev_refresh_btn:"Refresh everyone", dev_refresh_toast:"Refresh signal sent",
+        dev_auto_rp_title:"Auto Red Pocket", dev_auto_rp_hint:"Clicks the pocket very fast during an event (real clicks, not free points).",
+        dev_auto_on:"Auto click: On", dev_auto_off:"Auto click: Off",
+        dev_ban_title:"Banned chat words", dev_ban_hint:"Whole words only. talk will not match talkative. Symbols allowed.",
+        dev_ban_placeholder:"Add a word or symbol", dev_ban_add:"Add", dev_ban_empty:"No banned words yet"
       },
       pt: {
         select_title:"Quem está jogando?", select_subtitle:"Escolha seu nome para começar", tap_to_enter:"Toque para entrar",
@@ -876,7 +991,17 @@
         start_event:"Começar evento", join_red_pocket:"Entrar no Envelope!",
         leaderboard:"Ranking", rp_result_hint:"Os cliques viram pontos!",
         done:"Pronto", rp_playing:"Jogando como {name}", rp_clicks_n:"{n} cliques",
-        rp_started:"Envelope Vermelho começou!", rp_ended:"Acabou o tempo!"
+        rp_started:"Envelope Vermelho começou!", rp_ended:"Acabou o tempo!",
+        unlock_dev:"Desbloquear Dev", lock_dev:"Bloquear Dev", dev_code:"Código Dev",
+        dev_tools:"Ferramentas Dev", editing_dev:"Modo Dev ativo",
+        unlocked_dev_toast:"Modo Dev ligado ✓", locked_dev_toast:"Modo Dev bloqueado",
+        wrong_dev_code:"Código Dev incorreto",
+        dev_refresh_title:"Atualizar todos", dev_refresh_hint:"Pedir para todos recarregarem a versão nova.",
+        dev_refresh_btn:"Atualizar todos", dev_refresh_toast:"Sinal de atualização enviado",
+        dev_auto_rp_title:"Auto Envelope", dev_auto_rp_hint:"Clica muito rápido no envelope durante o evento (cliques reais).",
+        dev_auto_on:"Auto clique: On", dev_auto_off:"Auto clique: Off",
+        dev_ban_title:"Palavras banidas", dev_ban_hint:"Só palavra inteira. talk não bane talkative. Símbolos ok.",
+        dev_ban_placeholder:"Palavra ou símbolo", dev_ban_add:"Adicionar", dev_ban_empty:"Nenhuma palavra banida"
       },
       "zh-CN": {
         select_title:"谁在玩？", select_subtitle:"选择你的名字开始", tap_to_enter:"点击进入",
@@ -927,7 +1052,17 @@
         start_event:"开始活动", join_red_pocket:"加入红包！",
         leaderboard:"排行榜", rp_result_hint:"点击次数会变成积分！",
         done:"完成", rp_playing:"正在以 {name} 身份玩", rp_clicks_n:"{n} 次点击",
-        rp_started:"红包开始了！", rp_ended:"时间到！"
+        rp_started:"红包开始了！", rp_ended:"时间到！",
+        unlock_dev:"解锁开发模式", lock_dev:"锁定开发模式", dev_code:"开发密码",
+        dev_tools:"开发工具", editing_dev:"开发模式已开启",
+        unlocked_dev_toast:"开发模式已开启 ✓", locked_dev_toast:"开发模式已锁定",
+        wrong_dev_code:"开发密码错误",
+        dev_refresh_title:"强制刷新", dev_refresh_hint:"让所有设备重新加载最新版本。",
+        dev_refresh_btn:"刷新所有人", dev_refresh_toast:"已发送刷新信号",
+        dev_auto_rp_title:"自动红包", dev_auto_rp_hint:"活动中会快速点击红包（真实点击，不是直接加分）。",
+        dev_auto_on:"自动点击：开", dev_auto_off:"自动点击：关",
+        dev_ban_title:"聊天禁词", dev_ban_hint:"只匹配完整词。禁 talk 不会禁 talkative。可以禁符号。",
+        dev_ban_placeholder:"输入词或符号", dev_ban_add:"添加", dev_ban_empty:"还没有禁词"
       },
       "zh-TW": {
         select_title:"誰在玩？", select_subtitle:"選擇你的名字開始", tap_to_enter:"點擊進入",
@@ -978,7 +1113,17 @@
         start_event:"開始活動", join_red_pocket:"加入紅包！",
         leaderboard:"排行榜", rp_result_hint:"點擊次數會變成積分！",
         done:"完成", rp_playing:"正在以 {name} 身份玩", rp_clicks_n:"{n} 次點擊",
-        rp_started:"紅包開始了！", rp_ended:"時間到！"
+        rp_started:"紅包開始了！", rp_ended:"時間到！",
+        unlock_dev:"解鎖開發模式", lock_dev:"鎖定開發模式", dev_code:"開發密碼",
+        dev_tools:"開發工具", editing_dev:"開發模式已開啟",
+        unlocked_dev_toast:"開發模式已開啟 ✓", locked_dev_toast:"開發模式已鎖定",
+        wrong_dev_code:"開發密碼錯誤",
+        dev_refresh_title:"強制重新整理", dev_refresh_hint:"讓所有裝置重新載入最新版本。",
+        dev_refresh_btn:"重新整理所有人", dev_refresh_toast:"已送出重新整理訊號",
+        dev_auto_rp_title:"自動紅包", dev_auto_rp_hint:"活動中會快速點擊紅包（真實點擊，不是直接加分）。",
+        dev_auto_on:"自動點擊：開", dev_auto_off:"自動點擊：關",
+        dev_ban_title:"聊天禁詞", dev_ban_hint:"只匹配完整詞。禁 talk 不會禁 talkative。可以禁符號。",
+        dev_ban_placeholder:"輸入詞或符號", dev_ban_add:"新增", dev_ban_empty:"還沒有禁詞"
       }
     };
 
@@ -1002,7 +1147,8 @@
 
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
-    const APP_VERSION = '0.6.6';
+    const DEV_PASSWORD = '4152637';
+    const APP_VERSION = '0.7.0';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1010,7 +1156,7 @@
     ];
     const STORAGE_SCORES = 'points_v001', STORAGE_CHAT = 'chat_v010', STORAGE_PROGRESS = 'world_progress_v040';
 
-    let currentUser = null, isUnlocked = false, scores = {sean:0,kayla:0,happy:0,sisi:0}, messages = [], currentTab = 'board', progress = { completed: 0 };
+    let currentUser = null, isUnlocked = false, isDevUnlocked = false, scores = {sean:0,kayla:0,happy:0,sisi:0}, messages = [], currentTab = 'board', progress = { completed: 0 };
 
     function loadScores(){ try{ const s=localStorage.getItem(STORAGE_SCORES); if(s) scores={...scores,...JSON.parse(s)}; }catch(e){} }
     function saveScores(){ localStorage.setItem(STORAGE_SCORES, JSON.stringify(scores)); }
@@ -1040,7 +1186,7 @@
     const LESSONS = generateLessons();
 
     function selectUser(id) {
-      currentUser = id; isUnlocked = false;
+      currentUser = id; isUnlocked = false; isDevUnlocked = false; autoRpEnabled=false; stopAutoRp();
       document.getElementById('select-screen').classList.remove('active');
       document.getElementById('main-screen').classList.add('active');
       document.getElementById('tab-bar').style.display = 'flex';
@@ -1048,7 +1194,7 @@
       updateAdminUI(); renderCards(); showToast(t('welcome',{name:USERS[id].name})); updateRpJoinBanner();
     }
     function switchUser() {
-      currentUser=null; isUnlocked=false; closeChat(); closeSettings(); closeLesson();
+      currentUser=null; isUnlocked=false; isDevUnlocked=false; autoRpEnabled=false; stopAutoRp(); closeChat(); closeDevPanel(); closeSettings(); closeLesson();
       document.getElementById('main-screen').classList.remove('active');
       document.getElementById('world-screen').classList.remove('active');
       document.getElementById('select-screen').classList.add('active');
@@ -1068,20 +1214,72 @@
       if (input.value===PASSWORD) { isUnlocked=true; input.value=''; updateAdminUI(); renderCards(); showToast(t('unlocked_toast')); }
       else { showToast(t('wrong_password')); input.value=''; input.focus(); }
     }
-    function lockEditing() { isUnlocked=false; updateAdminUI(); renderCards(); showToast(t('locked_toast')); }
+    function tryUnlockDev() {
+      if (!isUnlocked) return;
+      const input=document.getElementById('dev-pw-input');
+      if (!input) return;
+      if (input.value===DEV_PASSWORD) {
+        isDevUnlocked=true; input.value=''; updateAdminUI(); showToast(t('unlocked_dev_toast'));
+      } else {
+        showToast(t('wrong_dev_code')); input.value=''; input.focus();
+      }
+    }
+    function lockDev() {
+      isDevUnlocked=false;
+      autoRpEnabled=false;
+      stopAutoRp();
+      updateAdminUI();
+      closeDevPanel();
+      showToast(t('locked_dev_toast'));
+    }
+    function lockEditing() {
+      isUnlocked=false;
+      isDevUnlocked=false;
+      autoRpEnabled=false;
+      stopAutoRp();
+      updateAdminUI();
+      renderCards();
+      closeDevPanel();
+      showToast(t('locked_toast'));
+    }
     function updateAdminUI() {
-      const status=document.getElementById('admin-status'), text=document.getElementById('admin-text');
+      const status=document.getElementById('admin-status'), textEl=document.getElementById('admin-text');
       const form=document.getElementById('password-form'), lockBtn=document.getElementById('lock-btn');
       const gameTab=document.getElementById('tab-game');
+      const devForm=document.getElementById('dev-form');
+      const devLockBtn=document.getElementById('dev-lock-btn');
+      const devBar=document.getElementById('dev-bar');
+      const adminBar=document.getElementById('admin-bar');
+      if (adminBar) adminBar.classList.toggle('dev-unlocked', isDevUnlocked);
       if (isUnlocked) {
-        status.classList.add('unlocked'); text.textContent=t('editing_unlocked');
-        form.style.display='none'; lockBtn.style.display='inline-block';
+        form.style.display='none';
+        lockBtn.style.display='inline-block';
         if (gameTab) gameTab.classList.add('show');
+        if (isDevUnlocked) {
+          status.classList.add('unlocked');
+          textEl.textContent=t('editing_dev');
+          if (devForm) devForm.classList.remove('show');
+          if (devLockBtn) devLockBtn.style.display='inline-block';
+          if (devBar) devBar.classList.add('show');
+        } else {
+          status.classList.add('unlocked');
+          textEl.textContent=t('editing_unlocked');
+          if (devForm) devForm.classList.add('show');
+          if (devLockBtn) devLockBtn.style.display='none';
+          if (devBar) devBar.classList.remove('show');
+        }
       } else {
-        status.classList.remove('unlocked'); text.textContent=t('editing_locked');
-        form.style.display='flex'; lockBtn.style.display='none';
+        status.classList.remove('unlocked');
+        textEl.textContent=t('editing_locked');
+        form.style.display='flex';
+        lockBtn.style.display='none';
         if (gameTab) gameTab.classList.remove('show');
+        if (devForm) devForm.classList.remove('show');
+        if (devLockBtn) devLockBtn.style.display='none';
+        if (devBar) devBar.classList.remove('show');
       }
+      updateAutoRpBtn();
+      renderBanList();
     }
     function changeScore(id, dir) {
       if (!isUnlocked) return;
@@ -1460,6 +1658,160 @@
       try { localStorage.setItem(RP_KEY + '_ping', String(Date.now())); } catch(e) {}
       updateRpJoinBanner();
     }
+
+    // ========== DEV MODE ==========
+    const BAN_KEY = 'sib_banned_words_v1';
+    const FORCE_KEY = 'sib_force_reload_v1';
+    let bannedWords = [];
+    let autoRpEnabled = false;
+    let autoRpTimer = null;
+
+    function loadBannedWords() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(BAN_KEY) || '[]');
+        bannedWords = Array.isArray(raw) ? raw.map(String).filter(Boolean) : [];
+      } catch (e) { bannedWords = []; }
+    }
+    function saveBannedWords() {
+      localStorage.setItem(BAN_KEY, JSON.stringify(bannedWords));
+    }
+    function openDevPanel() {
+      if (!isDevUnlocked) return;
+      renderBanList();
+      updateAutoRpBtn();
+      document.getElementById('dev-overlay').classList.add('open');
+    }
+    function closeDevPanel() {
+      const el = document.getElementById('dev-overlay');
+      if (el) el.classList.remove('open');
+    }
+    function forceRefreshEveryone() {
+      const payload = { at: Date.now(), version: APP_VERSION, by: currentUser || 'host' };
+      localStorage.setItem(FORCE_KEY, JSON.stringify(payload));
+      try { localStorage.setItem(FORCE_KEY + '_ping', String(Date.now())); } catch (e) {}
+      showToast(t('dev_refresh_toast'));
+      setTimeout(() => {
+        const u = new URL(location.href);
+        u.searchParams.set('v', APP_VERSION);
+        u.searchParams.set('_', String(Date.now()));
+        location.reload();
+      }, 500);
+    }
+    function checkForceReload() {
+      try {
+        const raw = localStorage.getItem(FORCE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!data || !data.at) return;
+        const seen = parseInt(sessionStorage.getItem('sib_force_seen') || '0', 10);
+        if (data.at <= seen) return;
+        sessionStorage.setItem('sib_force_seen', String(data.at));
+        const u = new URL(location.href);
+        u.searchParams.set('v', data.version || APP_VERSION);
+        u.searchParams.set('_', String(Date.now()));
+        location.reload();
+      } catch (e) {}
+    }
+    function toggleAutoRp() {
+      if (!isDevUnlocked) return;
+      autoRpEnabled = !autoRpEnabled;
+      updateAutoRpBtn();
+      if (autoRpEnabled) startAutoRp(); else stopAutoRp();
+    }
+    function updateAutoRpBtn() {
+      const btn = document.getElementById('dev-auto-btn');
+      if (!btn) return;
+      btn.textContent = autoRpEnabled ? t('dev_auto_on') : t('dev_auto_off');
+      btn.classList.toggle('on', autoRpEnabled);
+    }
+    function startAutoRp() {
+      stopAutoRp();
+      autoRpTimer = setInterval(() => {
+        if (!autoRpEnabled || !isDevUnlocked) { stopAutoRp(); return; }
+        if (!isRpActive()) return;
+        if (!document.getElementById('rp-play-overlay')?.classList.contains('open')) return;
+        onRpClick({ preventDefault(){}, stopPropagation(){}, isAuto: true });
+      }, 45);
+    }
+    function stopAutoRp() {
+      if (autoRpTimer) clearInterval(autoRpTimer);
+      autoRpTimer = null;
+    }
+    function addBannedWord() {
+      if (!isDevUnlocked) return;
+      const input = document.getElementById('ban-input');
+      let w = (input?.value || '').trim();
+      if (!w) return;
+      if (w.length > 40) w = w.slice(0, 40);
+      const exists = bannedWords.some(x => x.toLowerCase() === w.toLowerCase());
+      if (!exists) {
+        bannedWords.push(w);
+        bannedWords.sort((a,b) => b.length - a.length || a.localeCompare(b));
+        saveBannedWords();
+      }
+      input.value = '';
+      renderBanList();
+      renderChat(false);
+    }
+    function removeBannedWord(idx) {
+      if (!isDevUnlocked) return;
+      bannedWords.splice(idx, 1);
+      saveBannedWords();
+      renderBanList();
+      renderChat(false);
+    }
+    function renderBanList() {
+      const list = document.getElementById('ban-list');
+      if (!list) return;
+      if (!bannedWords.length) {
+        list.innerHTML = '<div class="hint">' + escapeHtml(t('dev_ban_empty')) + '</div>';
+        return;
+      }
+      list.innerHTML = bannedWords.map((w, i) =>
+        '<span class="ban-chip"><code>' + escapeHtml(w) + '</code>' +
+        (isDevUnlocked ? '<button type="button" onclick="removeBannedWord(' + i + ')">×</button>' : '') +
+        '</span>'
+      ).join('');
+    }
+    function isWordChar(ch) {
+      if (!ch) return false;
+      try { return /[\p{L}\p{N}_]/u.test(ch); } catch (e) { return /[A-Za-z0-9_]/.test(ch); }
+    }
+    function hasLetterOrNumber(s) {
+      try { return /[\p{L}\p{N}]/u.test(s); } catch (e) { return /[A-Za-z0-9]/.test(s); }
+    }
+    function highlightBanned(text) {
+      const src = String(text || '');
+      if (!src || !bannedWords.length) return escapeHtml(src);
+      const sorted = bannedWords.slice().sort((a,b) => b.length - a.length);
+      let i = 0;
+      let html = '';
+      while (i < src.length) {
+        let hit = null;
+        for (const w of sorted) {
+          if (!w) continue;
+          const slice = src.slice(i, i + w.length);
+          const same = hasLetterOrNumber(w) ? slice.toLowerCase() === w.toLowerCase() : slice === w;
+          if (!same) continue;
+          const before = i === 0 ? '' : src[i - 1];
+          const after = i + w.length >= src.length ? '' : src[i + w.length];
+          if (hasLetterOrNumber(w)) {
+            if (isWordChar(before) || isWordChar(after)) continue;
+          }
+          hit = src.slice(i, i + w.length);
+          break;
+        }
+        if (hit) {
+          html += '<span class="ban-hit">' + escapeHtml(hit) + '</span>';
+          i += hit.length;
+        } else {
+          html += escapeHtml(src[i]);
+          i += 1;
+        }
+      }
+      return html;
+    }
+
     function openGameMenu() {
       if (!isUnlocked) return;
       document.getElementById('game-menu-overlay').classList.add('open');
@@ -1515,6 +1867,7 @@
       pocket.style.transform = 'scale(1)';
       startRpAnim();
       startRpTicker();
+      if (autoRpEnabled && isDevUnlocked) startAutoRp();
     }
     function closeRpPlay() {
       document.getElementById('rp-play-overlay').classList.remove('open');
@@ -1579,6 +1932,7 @@
     function finishRpEvent() {
       stopRpTicker();
       stopRpAnim();
+      stopAutoRp();
       document.getElementById('rp-play-overlay').classList.remove('open');
       loadRpEvent();
       if (!rpEvent) return;
@@ -1698,7 +2052,7 @@
       cnt.textContent=messages.length===1?t('messages_1'):t('messages_n',{n:messages.length});
       c.innerHTML=messages.map(m=>{
         const u=USERS[m.user]||{name:m.user,initial:'?',color:'sean'}; const own=m.user===currentUser;
-        return `<div class="msg ${u.color} ${own?'own':''}"><div class="msg-avatar">${u.initial}</div><div class="msg-body"><div class="msg-name">${u.name}</div><div class="msg-text">${escapeHtml(m.text)}</div></div></div>`;
+        return `<div class="msg ${u.color} ${own?'own':''}"><div class="msg-avatar">${u.initial}</div><div class="msg-body"><div class="msg-name">${u.name}</div><div class="msg-text">${highlightBanned(m.text)}</div></div></div>`;
       }).join('');
       if(scroll) c.scrollTop=c.scrollHeight;
     }
@@ -1753,7 +2107,11 @@
       applyLanguage();
       bindRpPocket();
       loadRpEvent();
+      loadBannedWords();
       startVersionWatcher();
+      checkForceReload();
+      document.getElementById('dev-pw-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlockDev(); });
+      document.getElementById('ban-input')?.addEventListener('keydown', e => { if (e.key === 'Enter') addBannedWord(); });
       window.addEventListener('storage', (e) => {
         if (e.key === RP_KEY || e.key === RP_KEY + '_ping') {
           loadRpEvent();
@@ -1761,9 +2119,11 @@
             finishRpEvent();
           }
         }
+        if (e.key === FORCE_KEY || e.key === FORCE_KEY + '_ping') checkForceReload();
+        if (e.key === BAN_KEY) { loadBannedWords(); renderBanList(); renderChat(false); }
       });
     });
-    document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeChat(); closeSettings(); closeGameMenu(); closeRpSetup(); closeRpResult(); } });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeChat(); closeSettings(); closeGameMenu(); closeRpSetup(); closeRpResult(); closeDevPanel(); } });
     loadScores(); loadProgress();
   </script>
 </body>
