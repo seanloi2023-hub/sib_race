@@ -770,7 +770,7 @@
     <button class="tab-btn tab-game" id="tab-game" onclick="openGameMenu()"><span class="tab-icon">🎮</span><span data-i18n="game">Game</span></button>
   </div>
 
-  <div class="version">v.0.6.5</div>
+  <div class="version">v.0.6.6</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1002,7 +1002,7 @@
 
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
-    const APP_VERSION = '0.6.5';
+    const APP_VERSION = '0.6.6';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1710,28 +1710,31 @@
 
     async function checkForUpdate() {
       if (location.protocol === 'file:') return;
-      const bust = '?t=' + Date.now();
+      const bust = 't=' + Date.now();
       for (const base of VERSION_URLS) {
         try {
-          const res = await fetch(base + (base.includes('?') ? '&' : '') + bust.slice(1), {
-            cache: 'no-store',
-            headers: { 'Accept': 'application/json' }
-          });
+          const sep = base.includes('?') ? '&' : '?';
+          const res = await fetch(base + sep + bust, { cache: 'no-store' });
           if (!res.ok) continue;
           const data = await res.json();
           const remote = String(data.version || data.v || '').trim();
           if (!remote) continue;
-          if (remote === APP_VERSION) return;
-          // avoid reload loop
-          const key = 'sib_reload_' + remote;
-          if (sessionStorage.getItem(key) === '1') return;
-          sessionStorage.setItem(key, '1');
+          if (remote === APP_VERSION) {
+            sessionStorage.removeItem('sib_updating');
+            return;
+          }
+          // only one reload attempt per few seconds (avoid loops), then try again later
+          const last = parseInt(sessionStorage.getItem('sib_update_at') || '0', 10);
+          if (Date.now() - last < 8000) return;
+          sessionStorage.setItem('sib_update_at', String(Date.now()));
+          sessionStorage.setItem('sib_updating', remote);
           showToast('New version v.' + remote + ' — updating…');
           setTimeout(() => {
             const u = new URL(location.href);
             u.searchParams.set('v', remote);
-            location.replace(u.toString());
-          }, 900);
+            u.searchParams.set('_', String(Date.now()));
+            location.reload(true);
+          }, 600);
           return;
         } catch (e) {}
       }
