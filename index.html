@@ -2198,7 +2198,7 @@
         showToast('Saved on this phone (cloud sync failed)');
       }
     }
-    function renderChat    function renderChat(scroll){
+    function renderChat(scroll){
       const c=document.getElementById('chat-messages'), cnt=document.getElementById('chat-count');
       if(!messages.length){ cnt.textContent=t('messages_0'); c.innerHTML=`<div class="empty-chat">${t('no_messages')}</div>`; return; }
       cnt.textContent=messages.length===1?t('messages_1'):t('messages_n',{n:messages.length});
