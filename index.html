@@ -518,6 +518,14 @@
       border: none; color: white; font-weight: 700;
     }
     .game-btn:hover { filter: brightness(1.08); }
+    .game-bar {
+      width: 100%; max-width: 960px; margin-top: 18px; display: none;
+    }
+    .game-bar.show { display: block; }
+    .game-bar .game-btn {
+      width: 100%; padding: 16px 18px; border-radius: 18px;
+      font-size: 1.05rem; box-shadow: 0 10px 28px rgba(201,24,74,0.35);
+    }
     #game-menu-overlay, #rp-setup-overlay, #rp-play-overlay, #rp-result-overlay {
       position: fixed; inset: 0; z-index: 2200; display: none;
       align-items: center; justify-content: center;
@@ -657,9 +665,11 @@
         <button onclick="tryUnlock()" data-i18n="unlock">Unlock</button>
       </div>
       <button class="btn unlocked" id="lock-btn" style="display:none" onclick="lockEditing()" data-i18n="lock">Lock</button>
-      <button class="btn game-btn" id="game-btn" style="display:none" onclick="openGameMenu()">🎮 <span data-i18n="game">Game</span></button>
     </div>
     <div class="scores-grid" id="scores-grid"></div>
+    <div class="game-bar" id="game-bar">
+      <button class="btn game-btn" id="game-btn" onclick="openGameMenu()">🎮 <span data-i18n="game">Game</span></button>
+    </div>
   </div>
 
   <div id="world-screen" class="screen">
@@ -768,7 +778,7 @@
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
   </div>
 
-  <div class="version">v.0.6.2</div>
+  <div class="version">v.0.6.3</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1000,7 +1010,7 @@
 
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
-    const APP_VERSION = '0.6.2';
+    const APP_VERSION = '0.6.3';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1070,15 +1080,15 @@
     function updateAdminUI() {
       const status=document.getElementById('admin-status'), text=document.getElementById('admin-text');
       const form=document.getElementById('password-form'), lockBtn=document.getElementById('lock-btn');
-      const gameBtn=document.getElementById('game-btn');
+      const gameBar=document.getElementById('game-bar');
       if (isUnlocked) {
         status.classList.add('unlocked'); text.textContent=t('editing_unlocked');
         form.style.display='none'; lockBtn.style.display='inline-block';
-        if (gameBtn) gameBtn.style.display='inline-block';
+        if (gameBar) gameBar.classList.add('show');
       } else {
         status.classList.remove('unlocked'); text.textContent=t('editing_locked');
         form.style.display='flex'; lockBtn.style.display='none';
-        if (gameBtn) gameBtn.style.display='none';
+        if (gameBar) gameBar.classList.remove('show');
       }
     }
     function changeScore(id, dir) {
