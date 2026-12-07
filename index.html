@@ -697,6 +697,76 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.35); pointer-events: none;
     }
     .update-banner.show { display: flex; }
+
+    /* Dev Site */
+    .dev-site {
+      position: fixed; inset: 0; z-index: 5000; display: none;
+      flex-direction: column; background: #0c0c12;
+    }
+    .dev-site.open { display: flex; }
+    .dev-site-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; padding-top: calc(14px + env(safe-area-inset-top));
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(26,26,36,0.95);
+    }
+    .dev-site-top h1 { font-size: 1.15rem; font-weight: 800; }
+    .dev-site-tabs {
+      display: flex; gap: 6px; padding: 10px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      overflow-x: auto;
+    }
+    .dev-site-tab {
+      border: 1px solid rgba(255,255,255,0.1); background: #12121a; color: var(--muted);
+      border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; white-space: nowrap;
+    }
+    .dev-site-tab.active {
+      background: rgba(255,209,102,0.15); border-color: rgba(255,209,102,0.45); color: #ffd166;
+    }
+    .dev-site-body {
+      flex: 1; overflow-y: auto; padding: 16px; padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .dev-site-pane { display: none; max-width: 720px; margin: 0 auto; }
+    .dev-site-pane.active { display: block; }
+    .icon-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px;
+      margin-top: 14px;
+    }
+    .icon-card {
+      background: var(--card-bg); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px; padding: 14px; text-align: center;
+    }
+    .icon-card h4 { font-size: 0.92rem; margin-bottom: 10px; }
+    .icon-preview {
+      width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 18px;
+      background: #12121a; border: 1px dashed rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      font-size: 2.2rem;
+    }
+    .icon-preview img { width: 100%; height: 100%; object-fit: contain; }
+    .icon-card .icon-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .icon-card .icon-actions label,
+    .icon-card .icon-actions button {
+      border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700;
+      font-size: 0.8rem; cursor: pointer;
+    }
+    .icon-card .icon-actions label {
+      background: var(--accent); color: #fff;
+    }
+    .icon-card .icon-actions button {
+      background: rgba(255,255,255,0.1); color: var(--text);
+    }
+    .icon-card input[type=file] { display: none; }
+    .rp-pocket.has-custom-icon {
+      background: transparent; box-shadow: none;
+    }
+    .rp-pocket.has-custom-icon::before { display: none; }
+    .rp-pocket.has-custom-icon img {
+      width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+      border-radius: 16px;
+    }
+
   </style>
 </head>
 <body>
@@ -855,6 +925,13 @@
       </div>
       <div class="settings-body" style="overflow-y:auto">
         <div class="dev-section">
+          <h3 data-i18n="dev_site_title">Dev website</h3>
+          <p class="hint" style="margin-bottom:10px" data-i18n="dev_site_hint">Open the full dev site (icons and more).</p>
+          <div class="dev-actions">
+            <button type="button" class="dev-refresh" style="background:#ffd166;color:#0f0f13" onclick="openDevSite()" data-i18n="dev_site_open">Open Dev Site</button>
+          </div>
+        </div>
+        <div class="dev-section">
           <h3 data-i18n="dev_refresh_title">Force refresh</h3>
           <p class="hint" style="margin-bottom:10px" data-i18n="dev_refresh_hint">Tell every device to reload the newest version.</p>
           <div class="dev-actions">
@@ -881,6 +958,23 @@
     </div>
   </div>
 
+
+  <div class="dev-site" id="dev-site">
+    <div class="dev-site-top">
+      <h1 data-i18n="dev_site_title">Dev Site</h1>
+      <button class="overlay-close" onclick="closeDevSite()">✕</button>
+    </div>
+    <div class="dev-site-tabs" id="dev-site-tabs">
+      <button type="button" class="dev-site-tab active" data-devtab="icons" onclick="switchDevTab('icons')" data-i18n="dev_tab_icons">Icons</button>
+    </div>
+    <div class="dev-site-body">
+      <div class="dev-site-pane active" id="dev-pane-icons">
+        <p class="hint" data-i18n="dev_icons_hint">Upload custom icons used in the app. More slots can be added later.</p>
+        <div class="icon-grid" id="icon-grid"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="tab-bar" id="tab-bar" style="display:none">
     <button class="tab-btn active" id="tab-board" onclick="switchTab('board')"><span class="tab-icon">🏆</span><span data-i18n="tab_board">Board</span></button>
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
@@ -888,7 +982,7 @@
   </div>
 
   <div class="update-banner" id="update-banner">⬆ New version — updating…</div>
-  <div class="version">v.0.8.0.0</div>
+  <div class="version">v.0.9.0.0</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -902,6 +996,13 @@
         type_message:"Type a message...", language:"Language", welcome:"Welcome, {name}!",
         wrong_password:"Wrong password", unlocked_toast:"Editing unlocked ✓", locked_toast:"Editing locked",
         banned_blocked:"Blocked: \"{word}\" is banned",
+        dev_site_title:"Dev Site", dev_site_hint:"Open the full dev site (icons and more).",
+        dev_site_open:"Open Dev Site", dev_tab_icons:"Icons",
+        dev_icons_hint:"Upload custom icons used in the app. More slots can be added later.",
+        icon_red_pocket:"Red Pocket button", dev_icon_upload:"Upload",
+        dev_icon_clear:"Clear", dev_icon_saved:"Icon saved",
+        dev_icon_cleared:"Icon cleared", dev_icon_too_big:"Image too large (max ~900KB)",
+        dev_icon_bad:"Could not read image",
         you_tag:"YOU", messages_0:"0 messages", messages_1:"1 message", messages_n:"{n} messages",
         math_world:"🌳 Math World", tab_board:"Board", tab_world:"World",
         tree_zone:"🌳 Tree Zone · Basic", sky_zone:"☁️ Sky Zone · Standard",
@@ -964,6 +1065,13 @@
         type_message:"Digite uma mensagem...", language:"Idioma", welcome:"Bem-vindo(a), {name}!",
         wrong_password:"Senha incorreta", unlocked_toast:"Edição desbloqueada ✓", locked_toast:"Edição bloqueada",
         banned_blocked:"Bloqueado: \"{word}\" é proibida",
+        dev_site_title:"Site Dev", dev_site_hint:"Abrir o site dev completo (ícones e mais).",
+        dev_site_open:"Abrir Site Dev", dev_tab_icons:"Ícones",
+        dev_icons_hint:"Envie ícones usados no app. Mais slots depois.",
+        icon_red_pocket:"Botão Envelope Vermelho", dev_icon_upload:"Enviar",
+        dev_icon_clear:"Limpar", dev_icon_saved:"Ícone salvo",
+        dev_icon_cleared:"Ícone removido", dev_icon_too_big:"Imagem grande demais",
+        dev_icon_bad:"Não foi possível ler a imagem",
         you_tag:"VOCÊ", messages_0:"0 mensagens", messages_1:"1 mensagem", messages_n:"{n} mensagens",
         math_world:"🌳 Mundo da Matemática", tab_board:"Placar", tab_world:"Mundo",
         tree_zone:"🌳 Zona da Árvore · Básico", sky_zone:"☁️ Zona do Céu · Padrão",
@@ -1026,6 +1134,13 @@
         type_message:"输入消息...", language:"语言", welcome:"欢迎，{name}！",
         wrong_password:"密码错误", unlocked_toast:"编辑已解锁 ✓", locked_toast:"编辑已锁定",
         banned_blocked:"已拦截：\"{word}\" 是禁词",
+        dev_site_title:"开发站", dev_site_hint:"打开完整开发站（图标等）。",
+        dev_site_open:"打开开发站", dev_tab_icons:"图标",
+        dev_icons_hint:"上传应用使用的图标。以后可以加更多。",
+        icon_red_pocket:"红包按钮", dev_icon_upload:"上传",
+        dev_icon_clear:"清除", dev_icon_saved:"图标已保存",
+        dev_icon_cleared:"图标已清除", dev_icon_too_big:"图片太大",
+        dev_icon_bad:"无法读取图片",
         you_tag:"你", messages_0:"0 条消息", messages_1:"1 条消息", messages_n:"{n} 条消息",
         math_world:"🌳 数学世界", tab_board:"积分榜", tab_world:"世界",
         tree_zone:"🌳 树区 · 基础", sky_zone:"☁️ 天空区 · 标准",
@@ -1088,6 +1203,13 @@
         type_message:"輸入訊息...", language:"語言", welcome:"歡迎，{name}！",
         wrong_password:"密碼錯誤", unlocked_toast:"編輯已解鎖 ✓", locked_toast:"編輯已鎖定",
         banned_blocked:"已攔截：\"{word}\" 是禁詞",
+        dev_site_title:"開發站", dev_site_hint:"打開完整開發站（圖示等）。",
+        dev_site_open:"打開開發站", dev_tab_icons:"圖示",
+        dev_icons_hint:"上傳應用使用的圖示。以後可以加更多。",
+        icon_red_pocket:"紅包按鈕", dev_icon_upload:"上傳",
+        dev_icon_clear:"清除", dev_icon_saved:"圖示已儲存",
+        dev_icon_cleared:"圖示已清除", dev_icon_too_big:"圖片太大",
+        dev_icon_bad:"無法讀取圖片",
         you_tag:"你", messages_0:"0 則訊息", messages_1:"1 則訊息", messages_n:"{n} 則訊息",
         math_world:"🌳 數學世界", tab_board:"積分榜", tab_world:"世界",
         tree_zone:"🌳 樹區 · 基礎", sky_zone:"☁️ 天空區 · 標準",
@@ -1165,7 +1287,7 @@
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION = '0.8.0.0';
+    const APP_VERSION = '0.9.0.0';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1211,7 +1333,7 @@
       updateAdminUI(); renderCards(); showToast(t('welcome',{name:USERS[id].name})); updateRpJoinBanner();
     }
     function switchUser() {
-      currentUser=null; isUnlocked=false; isDevUnlocked=false; autoRpEnabled=false; stopAutoRp(); closeChat(); closeDevPanel(); closeSettings(); closeLesson();
+      currentUser=null; isUnlocked=false; isDevUnlocked=false; autoRpEnabled=false; stopAutoRp(); closeChat(); closeDevPanel(); closeDevSite(); closeSettings(); closeLesson();
       document.getElementById('main-screen').classList.remove('active');
       document.getElementById('world-screen').classList.remove('active');
       document.getElementById('select-screen').classList.add('active');
@@ -1692,6 +1814,120 @@
     function saveBannedWords() {
       localStorage.setItem(BAN_KEY, JSON.stringify(bannedWords));
     }
+
+    const ICON_KEY = 'sib_custom_icons_v1';
+    const ICON_SLOTS = [
+      { id: 'red_pocket', labelKey: 'icon_red_pocket', fallback: '🧧' }
+    ];
+    let customIcons = {};
+
+    function loadCustomIcons() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ICON_KEY) || '{}');
+        customIcons = raw && typeof raw === 'object' ? raw : {};
+      } catch (e) { customIcons = {}; }
+      applyCustomIcons();
+    }
+    function saveCustomIcons() {
+      localStorage.setItem(ICON_KEY, JSON.stringify(customIcons));
+      applyCustomIcons();
+    }
+    function openDevSite() {
+      if (!isDevUnlocked) return;
+      closeDevPanel();
+      renderIconGrid();
+      document.getElementById('dev-site').classList.add('open');
+    }
+    function closeDevSite() {
+      const el = document.getElementById('dev-site');
+      if (el) el.classList.remove('open');
+    }
+    function switchDevTab(tab) {
+      document.querySelectorAll('.dev-site-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-devtab') === tab);
+      });
+      document.querySelectorAll('.dev-site-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === 'dev-pane-' + tab);
+      });
+      if (tab === 'icons') renderIconGrid();
+    }
+    function renderIconGrid() {
+      const grid = document.getElementById('icon-grid');
+      if (!grid) return;
+      grid.innerHTML = ICON_SLOTS.map(slot => {
+        const src = customIcons[slot.id];
+        const preview = src
+          ? '<img alt="" src="' + src + '">'
+          : (slot.fallback || '❔');
+        return '<div class="icon-card">' +
+          '<h4>' + escapeHtml(t(slot.labelKey) || slot.id) + '</h4>' +
+          '<div class="icon-preview" id="icon-preview-' + slot.id + '">' + preview + '</div>' +
+          '<div class="icon-actions">' +
+          '<label><input type="file" accept="image/*" onchange="uploadIcon(\'' + slot.id + '\', this)"> ' + escapeHtml(t('dev_icon_upload')) + '</label>' +
+          (src ? '<button type="button" onclick="clearIcon(\'' + slot.id + '\')">' + escapeHtml(t('dev_icon_clear')) + '</button>' : '') +
+          '</div></div>';
+      }).join('');
+    }
+    function uploadIcon(slotId, input) {
+      if (!isDevUnlocked) return;
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 900 * 1024) {
+        showToast(t('dev_icon_too_big'));
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        let dataUrl = String(reader.result || '');
+        // lightly downscale large images via canvas
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const max = 256;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              const scale = Math.min(max / w, max / h);
+              w = Math.round(w * scale); h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            dataUrl = canvas.toDataURL('image/png');
+          } catch (e) {}
+          customIcons[slotId] = dataUrl;
+          saveCustomIcons();
+          renderIconGrid();
+          showToast(t('dev_icon_saved'));
+        };
+        img.onerror = () => showToast(t('dev_icon_bad'));
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+    function clearIcon(slotId) {
+      if (!isDevUnlocked) return;
+      delete customIcons[slotId];
+      saveCustomIcons();
+      renderIconGrid();
+      showToast(t('dev_icon_cleared'));
+    }
+    function applyCustomIcons() {
+      const pocket = document.getElementById('rp-pocket');
+      if (pocket) {
+        const src = customIcons.red_pocket;
+        if (src) {
+          pocket.classList.add('has-custom-icon');
+          pocket.innerHTML = '<img alt="red pocket" src="' + src + '">';
+        } else {
+          pocket.classList.remove('has-custom-icon');
+          pocket.textContent = '🧧';
+        }
+      }
+    }
+
     function openDevPanel() {
       if (!isDevUnlocked) return;
       renderBanList();
@@ -1904,8 +2140,9 @@
       document.getElementById('rp-player-label').textContent = t('rp_playing', { name: USERS[currentUser].name });
       document.getElementById('rp-clicks').textContent = t('rp_clicks_n', { n: rpMyClicks });
       rpSize = 1; rpHover = false;
+      applyCustomIcons();
       const pocket = document.getElementById('rp-pocket');
-      pocket.style.transform = 'scale(1)';
+      if (pocket) pocket.style.transform = 'scale(1)';
       startRpAnim();
       startRpTicker();
       if (autoRpEnabled && isDevUnlocked) startAutoRp();
@@ -2327,7 +2564,7 @@
         if (e.key === BAN_KEY) { loadBannedWords(); renderBanList(); renderChat(false); }
       });
     });
-    document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeChat(); closeSettings(); closeGameMenu(); closeRpSetup(); closeRpResult(); closeDevPanel(); } });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeChat(); closeSettings(); closeGameMenu(); closeRpSetup(); closeRpResult(); closeDevPanel(); closeDevSite(); } });
     loadScores(); loadProgress();
   </script>
 </body>
