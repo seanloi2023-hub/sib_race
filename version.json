@@ -1,5 +1,4 @@
 {
-  "version": "0.8.0.0",
-  "scheme": "big.small.nonscript.patch",
-  "note": "3rd (nonscript) resets to 0 on small update; 4th (patch) resets to 0 when nonscript changes"
+  "version": "0.9.0.0",
+  "scheme": "big.small.nonscript.patch"
 }
