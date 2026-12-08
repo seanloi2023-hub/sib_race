@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sib Race · DevWeb</title>
+  <style>
+    :root {
+      --bg: #0c0c12; --card: #1a1a24; --text: #f0f0f5; --muted: #8a8a9a;
+      --accent: #7c5cff; --gold: #ffd166;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+    .gate, .app { min-height: 100vh; }
+    .gate {
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .gate.hidden { display: none; }
+    .app { display: none; flex-direction: column; }
+    .app.open { display: flex; }
+    .card {
+      width: min(400px, 100%); background: var(--card); border-radius: 20px;
+      padding: 24px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .card h1 { font-size: 1.3rem; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+    .card input {
+      width: 100%; background: #12121a; border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 12px 14px; color: var(--text); font-size: 1rem;
+      margin-bottom: 12px; outline: none;
+    }
+    .card button, .top a.btn, .actions button, .actions label {
+      border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700;
+      cursor: pointer; font-size: 0.92rem;
+    }
+    .card button.primary { width: 100%; background: var(--gold); color: #0f0f13; }
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; padding-top: calc(14px + env(safe-area-inset-top));
+      border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(26,26,36,0.95);
+    }
+    .top h1 { font-size: 1.15rem; }
+    .top .links { display: flex; gap: 8px; align-items: center; }
+    .top a.btn { background: rgba(255,255,255,0.08); color: var(--text); text-decoration: none; }
+    .tabs {
+      display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .tab {
+      border: 1px solid rgba(255,255,255,0.1); background: #12121a; color: var(--muted);
+      border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab.active { background: rgba(255,209,102,0.15); border-color: rgba(255,209,102,0.45); color: var(--gold); }
+    .body { flex: 1; padding: 16px; max-width: 800px; width: 100%; margin: 0 auto; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px;
+    }
+    .icon-card {
+      background: var(--card); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px; padding: 14px; text-align: center;
+    }
+    .icon-card h4 { font-size: 0.92rem; margin-bottom: 10px; }
+    .preview {
+      width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 18px;
+      background: #12121a; border: 1px dashed rgba(255,255,255,0.15);
+      display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 2.2rem;
+    }
+    .preview img { width: 100%; height: 100%; object-fit: contain; }
+    .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .actions label { background: var(--accent); color: #fff; }
+    .actions button { background: rgba(255,255,255,0.1); color: var(--text); }
+    .actions input { display: none; }
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px);
+      background: #252532; color: #fff; padding: 12px 18px; border-radius: 14px;
+      font-weight: 700; opacity: 0; transition: .25s; z-index: 9999; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .version {
+      position: fixed; bottom: 10px; left: 12px; font-size: 0.72rem; color: var(--muted);
+      opacity: 0.6; font-family: ui-monospace, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="gate" id="gate">
+    <div class="card">
+      <h1>🛠️ DevWeb</h1>
+      <p>Dev mode only. Enter the dev code from the main site (or unlock Dev there first).</p>
+      <input type="password" id="dev-code" placeholder="Dev code" autocomplete="off">
+      <button class="primary" type="button" onclick="tryEnter()">Enter DevWeb</button>
+      <p class="hint" style="margin-top:14px;margin-bottom:0">
+        <a href="../index.html" style="color:#b8a4ff">← Back to Sib Race</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <div class="top">
+      <h1>DevWeb</h1>
+      <div class="links">
+        <a class="btn" href="../index.html">Main site</a>
+        <button type="button" class="btn" style="background:rgba(255,100,100,0.2);color:#ff8a8a;border:none;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer" onclick="leaveDev()">Lock</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="icons" onclick="switchTab('icons')">Icons</button>
+    </div>
+    <div class="body">
+      <div class="pane active" id="pane-icons">
+        <p class="hint">Upload icons used by the main site. Saved on this device and picked up by Sib Race.</p>
+        <div class="grid" id="icon-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="version">devweb · shared icons</div>
+
+  <script>
+    const DEV_PASSWORD = '4152637';
+    const DEV_FLAG = 'sib_dev_unlocked_v1';
+    const ICON_KEY = 'sib_custom_icons_v1';
+    const SLOTS = [
+      { id: 'red_pocket', label: 'Red Pocket button', fallback: '🧧' }
+    ];
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+    function isUnlocked() {
+      return localStorage.getItem(DEV_FLAG) === '1';
+    }
+    function setUnlocked(on) {
+      if (on) localStorage.setItem(DEV_FLAG, '1');
+      else localStorage.removeItem(DEV_FLAG);
+    }
+    function tryEnter() {
+      const v = document.getElementById('dev-code').value;
+      if (v === DEV_PASSWORD || isUnlocked()) {
+        setUnlocked(true);
+        document.getElementById('dev-code').value = '';
+        showApp();
+      } else {
+        toast('Wrong dev code');
+        document.getElementById('dev-code').value = '';
+      }
+    }
+    function leaveDev() {
+      setUnlocked(false);
+      location.href = '../index.html';
+    }
+    function showApp() {
+      document.getElementById('gate').classList.add('hidden');
+      document.getElementById('app').classList.add('open');
+      renderIcons();
+    }
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
+      document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
+    }
+    function loadIcons() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ICON_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function saveIcons(icons) {
+      localStorage.setItem(ICON_KEY, JSON.stringify(icons));
+    }
+    function renderIcons() {
+      const icons = loadIcons();
+      const grid = document.getElementById('icon-grid');
+      grid.innerHTML = SLOTS.map(slot => {
+        const src = icons[slot.id];
+        const preview = src ? '<img alt="" src="' + src + '">' : slot.fallback;
+        return '<div class="icon-card"><h4>' + slot.label + '</h4>' +
+          '<div class="preview">' + preview + '</div>' +
+          '<div class="actions">' +
+          '<label><input type="file" accept="image/*" onchange="upload(\'' + slot.id + '\', this)">Upload</label>' +
+          (src ? '<button type="button" onclick="clearIcon(\'' + slot.id + '\')">Clear</button>' : '') +
+          '</div></div>';
+      }).join('');
+    }
+    function upload(slotId, input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 900 * 1024) { toast('Image too large'); input.value = ''; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        let dataUrl = String(reader.result || '');
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const max = 256;
+            let w = img.width, h = img.height;
+            if (w > max || h > max) {
+              const s = Math.min(max / w, max / h);
+              w = Math.round(w * s); h = Math.round(h * s);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            dataUrl = c.toDataURL('image/png');
+          } catch (e) {}
+          const icons = loadIcons();
+          icons[slotId] = dataUrl;
+          saveIcons(icons);
+          renderIcons();
+          toast('Icon saved');
+        };
+        img.onerror = () => toast('Bad image');
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+      input.value = '';
+    }
+    function clearIcon(slotId) {
+      const icons = loadIcons();
+      delete icons[slotId];
+      saveIcons(icons);
+      renderIcons();
+      toast('Icon cleared');
+    }
+    document.getElementById('dev-code').addEventListener('keydown', e => {
+      if (e.key === 'Enter') tryEnter();
+    });
+    if (isUnlocked()) showApp();
+  </script>
+</body>
+</html>
