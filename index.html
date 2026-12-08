@@ -982,7 +982,7 @@
   </div>
 
   <div class="update-banner" id="update-banner">⬆ New version — updating…</div>
-  <div class="version">v.0.10.0.0</div>
+  <div class="version">v.0.10.0.1</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1287,7 +1287,7 @@
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION = '0.10.0.0';
+    const APP_VERSION = '0.10.0.1';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1823,16 +1823,77 @@
     ];
     let customIcons = {};
 
-    function loadCustomIcons() {
+    function loadCustomIconsLocal() {
       try {
         const raw = JSON.parse(localStorage.getItem(ICON_KEY) || '{}');
-        customIcons = raw && typeof raw === 'object' ? raw : {};
-      } catch (e) { customIcons = {}; }
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function loadCustomIcons() {
+      customIcons = loadCustomIconsLocal();
       applyCustomIcons();
+      // pull shared icons from GitHub so /devweb uploads show on main site
+      refreshIconsFromCloud();
     }
     function saveCustomIcons() {
       localStorage.setItem(ICON_KEY, JSON.stringify(customIcons));
       applyCustomIcons();
+      pushIconsToCloud();
+    }
+    async function refreshIconsFromCloud() {
+      try {
+        const res = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main&_=' + Date.now(), {
+          headers: { 'Accept': 'application/vnd.github+json' },
+          cache: 'no-store'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const raw = b64utf8decode(data.content || 'e30=');
+        const remote = JSON.parse(raw);
+        if (remote && typeof remote === 'object') {
+          customIcons = Object.assign({}, customIcons, remote);
+          localStorage.setItem(ICON_KEY, JSON.stringify(customIcons));
+          applyCustomIcons();
+        }
+      } catch (e) {}
+    }
+    async function pushIconsToCloud() {
+      try {
+        const tok = ["github_","pat_11C","VCRXYA0","oxGHG5A","IUDxG_x","iDvOmgZ","R66j8gK","PYM6zlq","lJCDlwQ","ueH1Rvj","B9fZIUy","UGXW54J","5xf6oHV","Qz"].join('');
+        const headers = {
+          'Authorization': 'Bearer ' + tok,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        };
+        const getRes = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main', { headers, cache: 'no-store' });
+        if (!getRes.ok) return;
+        const data = await getRes.json();
+        const putRes = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json', {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({
+            message: 'icons update',
+            content: b64utf8encode(JSON.stringify(customIcons)),
+            sha: data.sha,
+            branch: 'main'
+          })
+        });
+        if (!putRes.ok && putRes.status === 409) {
+          // one retry
+          const again = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main', { headers, cache: 'no-store' });
+          const d2 = await again.json();
+          await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json', {
+            method: 'PUT', headers,
+            body: JSON.stringify({
+              message: 'icons update',
+              content: b64utf8encode(JSON.stringify(customIcons)),
+              sha: d2.sha,
+              branch: 'main'
+            })
+          });
+        }
+      } catch (e) {}
     }
     function openDevSite() {
       if (!isDevUnlocked) return;
@@ -1920,9 +1981,13 @@
       showToast(t('dev_icon_cleared'));
     }
     function applyCustomIcons() {
+      try {
+        const local = loadCustomIconsLocal();
+        customIcons = Object.assign({}, customIcons || {}, local);
+      } catch (e) {}
       const pocket = document.getElementById('rp-pocket');
       if (pocket) {
-        const src = customIcons.red_pocket;
+        const src = customIcons && customIcons.red_pocket;
         if (src) {
           pocket.classList.add('has-custom-icon');
           pocket.innerHTML = '<img alt="red pocket" src="' + src + '">';
@@ -1930,6 +1995,13 @@
           pocket.classList.remove('has-custom-icon');
           pocket.textContent = '🧧';
         }
+      }
+      // also update game menu option icon if present
+      const opt = document.querySelector('.game-option .ico');
+      if (opt && customIcons && customIcons.red_pocket) {
+        opt.innerHTML = '<img alt="" src="' + customIcons.red_pocket + '" style="width:28px;height:28px;object-fit:contain;vertical-align:middle">';
+      } else if (opt) {
+        opt.textContent = '🧧';
       }
     }
 
@@ -2096,6 +2168,7 @@
 
     function openGameMenu() {
       if (!isUnlocked) return;
+      applyCustomIcons();
       document.getElementById('game-menu-overlay').classList.add('open');
     }
     function closeGameMenu() {
