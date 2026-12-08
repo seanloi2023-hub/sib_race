@@ -982,7 +982,7 @@
   </div>
 
   <div class="update-banner" id="update-banner">⬆ New version — updating…</div>
-  <div class="version">v.0.9.0.0</div>
+  <div class="version">v.0.10.0.0</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -996,8 +996,8 @@
         type_message:"Type a message...", language:"Language", welcome:"Welcome, {name}!",
         wrong_password:"Wrong password", unlocked_toast:"Editing unlocked ✓", locked_toast:"Editing locked",
         banned_blocked:"Blocked: \"{word}\" is banned",
-        dev_site_title:"Dev Site", dev_site_hint:"Open the full dev site (icons and more).",
-        dev_site_open:"Open Dev Site", dev_tab_icons:"Icons",
+        dev_site_title:"Dev Site", dev_site_hint:"Opens /devweb — separate dev website for icons and more.",
+        dev_site_open:"Open /devweb", dev_tab_icons:"Icons",
         dev_icons_hint:"Upload custom icons used in the app. More slots can be added later.",
         icon_red_pocket:"Red Pocket button", dev_icon_upload:"Upload",
         dev_icon_clear:"Clear", dev_icon_saved:"Icon saved",
@@ -1287,7 +1287,7 @@
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION = '0.9.0.0';
+    const APP_VERSION = '0.10.0.0';
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1358,13 +1358,14 @@
       const input=document.getElementById('dev-pw-input');
       if (!input) return;
       if (input.value===DEV_PASSWORD) {
-        isDevUnlocked=true; input.value=''; updateAdminUI(); showToast(t('unlocked_dev_toast'));
+        isDevUnlocked=true; try{localStorage.setItem('sib_dev_unlocked_v1','1');}catch(e){} input.value=''; updateAdminUI(); showToast(t('unlocked_dev_toast'));
       } else {
         showToast(t('wrong_dev_code')); input.value=''; input.focus();
       }
     }
     function lockDev() {
       isDevUnlocked=false;
+      try{localStorage.removeItem('sib_dev_unlocked_v1');}catch(e){}
       autoRpEnabled=false;
       stopAutoRp();
       updateAdminUI();
@@ -1374,6 +1375,7 @@
     function lockEditing() {
       isUnlocked=false;
       isDevUnlocked=false;
+      try{localStorage.removeItem('sib_dev_unlocked_v1');}catch(e){}
       autoRpEnabled=false;
       stopAutoRp();
       updateAdminUI();
@@ -1834,9 +1836,12 @@
     }
     function openDevSite() {
       if (!isDevUnlocked) return;
+      try { localStorage.setItem('sib_dev_unlocked_v1', '1'); } catch (e) {}
       closeDevPanel();
-      renderIconGrid();
-      document.getElementById('dev-site').classList.add('open');
+      // separate site path: .../devweb/
+      const base = location.href.replace(/index\.html(?:\?.*)?$/, '').replace(/\/#.*$/, '');
+      const url = new URL('devweb/', base.endsWith('/') ? base : base + '/');
+      location.href = url.href;
     }
     function closeDevSite() {
       const el = document.getElementById('dev-site');
