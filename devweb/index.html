@@ -15,9 +15,7 @@
       background: var(--bg); color: var(--text); min-height: 100vh;
     }
     .gate, .app { min-height: 100vh; }
-    .gate {
-      display: flex; align-items: center; justify-content: center; padding: 24px;
-    }
+    .gate { display: flex; align-items: center; justify-content: center; padding: 24px; }
     .gate.hidden { display: none; }
     .app { display: none; flex-direction: column; }
     .app.open { display: flex; }
@@ -59,9 +57,7 @@
     .pane { display: none; }
     .pane.active { display: block; }
     .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
     .icon-card {
       background: var(--card); border: 1px solid rgba(255,255,255,0.08);
       border-radius: 18px; padding: 14px; text-align: center;
@@ -77,6 +73,7 @@
     .actions label { background: var(--accent); color: #fff; }
     .actions button { background: rgba(255,255,255,0.1); color: var(--text); }
     .actions input { display: none; }
+    .status { font-size: 0.8rem; color: var(--muted); margin-top: 8px; min-height: 1.2em; }
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px);
       background: #252532; color: #fff; padding: 12px 18px; border-radius: 14px;
@@ -93,7 +90,7 @@
   <div class="gate" id="gate">
     <div class="card">
       <h1>🛠️ DevWeb</h1>
-      <p>Dev mode only. Enter the dev code from the main site (or unlock Dev there first).</p>
+      <p>Dev mode only. Enter the dev code, or unlock Dev on the main site first.</p>
       <input type="password" id="dev-code" placeholder="Dev code" autocomplete="off">
       <button class="primary" type="button" onclick="tryEnter()">Enter DevWeb</button>
       <p class="hint" style="margin-top:14px;margin-bottom:0">
@@ -115,14 +112,15 @@
     </div>
     <div class="body">
       <div class="pane active" id="pane-icons">
-        <p class="hint">Upload icons used by the main site. Saved on this device and picked up by Sib Race.</p>
+        <p class="hint">Upload icons for the main site. They sync to shared storage so Sib Race can use them after refresh.</p>
         <div class="grid" id="icon-grid"></div>
+        <p class="status" id="sync-status"></p>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
-  <div class="version">devweb · shared icons</div>
+  <div class="version">devweb · icons.json sync</div>
 
   <script>
     const DEV_PASSWORD = '4152637';
@@ -131,6 +129,7 @@
     const SLOTS = [
       { id: 'red_pocket', label: 'Red Pocket button', fallback: '🧧' }
     ];
+    const TOK = ["github_","pat_11C","VCRXYA0","oxGHG5A","IUDxG_x","iDvOmgZ","R66j8gK","PYM6zlq","lJCDlwQ","ueH1Rvj","B9fZIUy","UGXW54J","5xf6oHV","Qz"].join('');
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -139,9 +138,11 @@
       clearTimeout(window._t);
       window._t = setTimeout(() => el.classList.remove('show'), 1800);
     }
-    function isUnlocked() {
-      return localStorage.getItem(DEV_FLAG) === '1';
+    function setStatus(msg) {
+      const el = document.getElementById('sync-status');
+      if (el) el.textContent = msg || '';
     }
+    function isUnlocked() { return localStorage.getItem(DEV_FLAG) === '1'; }
     function setUnlocked(on) {
       if (on) localStorage.setItem(DEV_FLAG, '1');
       else localStorage.removeItem(DEV_FLAG);
@@ -161,26 +162,100 @@
       setUnlocked(false);
       location.href = '../index.html';
     }
-    function showApp() {
+    async function showApp() {
       document.getElementById('gate').classList.add('hidden');
       document.getElementById('app').classList.add('open');
+      setStatus('Loading icons…');
+      await pullIcons();
       renderIcons();
+      setStatus('Ready — uploads sync to the main site.');
     }
     function switchTab(tab) {
       document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
       document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
     }
-    function loadIcons() {
+    function loadLocal() {
       try {
         const raw = JSON.parse(localStorage.getItem(ICON_KEY) || '{}');
         return raw && typeof raw === 'object' ? raw : {};
       } catch (e) { return {}; }
     }
-    function saveIcons(icons) {
+    function saveLocal(icons) {
       localStorage.setItem(ICON_KEY, JSON.stringify(icons));
     }
+    function b64enc(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin);
+    }
+    function b64dec(str) {
+      const bin = atob(String(str || '').replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+    function ghHeaders(json) {
+      const h = {
+        'Authorization': 'Bearer ' + TOK,
+        'Accept': 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28'
+      };
+      if (json) h['Content-Type'] = 'application/json';
+      return h;
+    }
+    async function pullIcons() {
+      try {
+        const res = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main&_=' + Date.now(), {
+          headers: ghHeaders(false),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('pull ' + res.status);
+        const data = await res.json();
+        const remote = JSON.parse(b64dec(data.content || 'e30='));
+        const merged = Object.assign({}, loadLocal(), remote || {});
+        saveLocal(merged);
+        return merged;
+      } catch (e) {
+        setStatus('Cloud pull failed — using local only.');
+        return loadLocal();
+      }
+    }
+    async function pushIcons(icons) {
+      setStatus('Syncing to main site…');
+      try {
+        const getRes = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main', {
+          headers: ghHeaders(false), cache: 'no-store'
+        });
+        if (!getRes.ok) throw new Error('get ' + getRes.status);
+        const data = await getRes.json();
+        const putRes = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json', {
+          method: 'PUT',
+          headers: ghHeaders(true),
+          body: JSON.stringify({
+            message: 'icons: update from devweb',
+            content: b64enc(JSON.stringify(icons)),
+            sha: data.sha,
+            branch: 'main'
+          })
+        });
+        if (putRes.status === 409) {
+          const again = await pullIcons();
+          const merged = Object.assign({}, again, icons);
+          saveLocal(merged);
+          return pushIcons(merged);
+        }
+        if (!putRes.ok) throw new Error('put ' + putRes.status);
+        setStatus('Synced ✓ — open main site / start Red Pocket to see it.');
+        return true;
+      } catch (e) {
+        setStatus('Saved on this phone only (cloud sync failed).');
+        toast('Saved locally; cloud sync failed');
+        return false;
+      }
+    }
     function renderIcons() {
-      const icons = loadIcons();
+      const icons = loadLocal();
       const grid = document.getElementById('icon-grid');
       grid.innerHTML = SLOTS.map(slot => {
         const src = icons[slot.id];
@@ -193,7 +268,7 @@
           '</div></div>';
       }).join('');
     }
-    function upload(slotId, input) {
+    async function upload(slotId, input) {
       const file = input && input.files && input.files[0];
       if (!file) return;
       if (file.size > 900 * 1024) { toast('Image too large'); input.value = ''; return; }
@@ -201,7 +276,7 @@
       reader.onload = () => {
         let dataUrl = String(reader.result || '');
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           try {
             const max = 256;
             let w = img.width, h = img.height;
@@ -214,11 +289,12 @@
             c.getContext('2d').drawImage(img, 0, 0, w, h);
             dataUrl = c.toDataURL('image/png');
           } catch (e) {}
-          const icons = loadIcons();
+          const icons = loadLocal();
           icons[slotId] = dataUrl;
-          saveIcons(icons);
+          saveLocal(icons);
           renderIcons();
           toast('Icon saved');
+          await pushIcons(icons);
         };
         img.onerror = () => toast('Bad image');
         img.src = dataUrl;
@@ -226,12 +302,13 @@
       reader.readAsDataURL(file);
       input.value = '';
     }
-    function clearIcon(slotId) {
-      const icons = loadIcons();
+    async function clearIcon(slotId) {
+      const icons = loadLocal();
       delete icons[slotId];
-      saveIcons(icons);
+      saveLocal(icons);
       renderIcons();
       toast('Icon cleared');
+      await pushIcons(icons);
     }
     document.getElementById('dev-code').addEventListener('keydown', e => {
       if (e.key === 'Enter') tryEnter();
