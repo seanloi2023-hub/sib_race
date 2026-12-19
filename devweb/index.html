@@ -7,17 +7,16 @@
   <style>
     :root {
       --bg: #0c0c12; --card: #1a1a24; --text: #f0f0f5; --muted: #8a8a9a;
-      --accent: #7c5cff; --gold: #ffd166;
+      --accent: #7c5cff; --gold: #ffd166; --ok: #06d6a0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
       background: var(--bg); color: var(--text); min-height: 100vh;
     }
-    .gate, .app { min-height: 100vh; }
-    .gate { display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .gate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
     .gate.hidden { display: none; }
-    .app { display: none; flex-direction: column; }
+    .app { display: none; flex-direction: column; min-height: 100vh; }
     .app.open { display: flex; }
     .card {
       width: min(400px, 100%); background: var(--card); border-radius: 20px;
@@ -30,19 +29,18 @@
       border-radius: 12px; padding: 12px 14px; color: var(--text); font-size: 1rem;
       margin-bottom: 12px; outline: none;
     }
-    .card button, .top a.btn, .actions button, .actions label {
-      border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700;
-      cursor: pointer; font-size: 0.92rem;
-    }
-    .card button.primary { width: 100%; background: var(--gold); color: #0f0f13; }
+    .card button.primary { width: 100%; background: var(--gold); color: #0f0f13; border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
     .top {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 14px 16px; padding-top: calc(14px + env(safe-area-inset-top));
       border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(26,26,36,0.95);
     }
     .top h1 { font-size: 1.15rem; }
-    .top .links { display: flex; gap: 8px; align-items: center; }
-    .top a.btn { background: rgba(255,255,255,0.08); color: var(--text); text-decoration: none; }
+    .top .links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .top a.btn, .top button.btn {
+      background: rgba(255,255,255,0.08); color: var(--text); text-decoration: none;
+      border: none; border-radius: 12px; padding: 10px 14px; font-weight: 700; cursor: pointer; font-size: 0.9rem;
+    }
     .tabs {
       display: flex; gap: 6px; padding: 10px 12px; overflow-x: auto;
       border-bottom: 1px solid rgba(255,255,255,0.06);
@@ -54,14 +52,27 @@
     }
     .tab.active { background: rgba(255,209,102,0.15); border-color: rgba(255,209,102,0.45); color: var(--gold); }
     .body { flex: 1; padding: 16px; max-width: 800px; width: 100%; margin: 0 auto; }
-    .pane { display: none; }
-    .pane.active { display: block; }
-    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .hint { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; line-height: 1.4; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+      position: sticky; top: 0; z-index: 5; padding: 8px 0; background: var(--bg);
+    }
+    .toolbar button {
+      border: none; border-radius: 12px; padding: 12px 18px; font-weight: 800; cursor: pointer; font-size: 0.95rem;
+    }
+    .toolbar .save { background: rgba(255,255,255,0.12); color: var(--text); }
+    .toolbar .update { background: linear-gradient(135deg, #7c5cff, #5b8def); color: #fff; }
+    .toolbar button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ver-pill {
+      margin-left: auto; align-self: center; font-size: 0.8rem; color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
     .icon-card {
       background: var(--card); border: 1px solid rgba(255,255,255,0.08);
       border-radius: 18px; padding: 14px; text-align: center;
     }
+    .icon-card.dirty { border-color: rgba(255,209,102,0.55); box-shadow: 0 0 0 1px rgba(255,209,102,0.2); }
     .icon-card h4 { font-size: 0.92rem; margin-bottom: 10px; }
     .preview {
       width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 18px;
@@ -70,10 +81,14 @@
     }
     .preview img { width: 100%; height: 100%; object-fit: contain; }
     .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .actions label, .actions button {
+      border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
     .actions label { background: var(--accent); color: #fff; }
     .actions button { background: rgba(255,255,255,0.1); color: var(--text); }
     .actions input { display: none; }
-    .status { font-size: 0.8rem; color: var(--muted); margin-top: 8px; min-height: 1.2em; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 14px; min-height: 1.3em; }
+    .status.ok { color: var(--ok); }
     .toast {
       position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(12px);
       background: #252532; color: #fff; padding: 12px 18px; border-radius: 14px;
@@ -104,7 +119,7 @@
       <h1>DevWeb</h1>
       <div class="links">
         <a class="btn" href="../index.html">Main site</a>
-        <button type="button" class="btn" style="background:rgba(255,100,100,0.2);color:#ff8a8a;border:none;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer" onclick="leaveDev()">Lock</button>
+        <button type="button" class="btn" style="background:rgba(255,100,100,0.2);color:#ff8a8a" onclick="leaveDev()">Lock</button>
       </div>
     </div>
     <div class="tabs">
@@ -112,7 +127,15 @@
     </div>
     <div class="body">
       <div class="pane active" id="pane-icons">
-        <p class="hint">Upload icons for the main site. They sync to shared storage so Sib Race can use them after refresh.</p>
+        <p class="hint">
+          <b>Save</b> = keep changes only in DevWeb (this device).<br>
+          <b>Update</b> = publish to the main site and add +1 to the non-script version (3rd number).
+        </p>
+        <div class="toolbar">
+          <button type="button" class="save" id="btn-save" onclick="saveDraft()">Save</button>
+          <button type="button" class="update" id="btn-update" onclick="publishUpdate()">Update</button>
+          <span class="ver-pill" id="ver-pill">v.?</span>
+        </div>
         <div class="grid" id="icon-grid"></div>
         <p class="status" id="sync-status"></p>
       </div>
@@ -120,16 +143,22 @@
   </div>
 
   <div class="toast" id="toast"></div>
-  <div class="version">devweb · icons.json sync</div>
+  <div class="version">devweb · save / update</div>
 
   <script>
     const DEV_PASSWORD = '4152637';
     const DEV_FLAG = 'sib_dev_unlocked_v1';
     const ICON_KEY = 'sib_custom_icons_v1';
+    const ICON_DRAFT_KEY = 'sib_custom_icons_draft_v1';
     const SLOTS = [
       { id: 'red_pocket', label: 'Red Pocket button', fallback: '🧧' }
     ];
     const TOK = ["github_","pat_11C","VCRXYA0","oxGHG5A","IUDxG_x","iDvOmgZ","R66j8gK","PYM6zlq","lJCDlwQ","ueH1Rvj","B9fZIUy","UGXW54J","5xf6oHV","Qz"].join('');
+
+    let draftIcons = {};
+    let savedIcons = {};
+    let remoteVersion = '0.0.0.0';
+    let dirty = false;
 
     function toast(msg) {
       const el = document.getElementById('toast');
@@ -138,9 +167,11 @@
       clearTimeout(window._t);
       window._t = setTimeout(() => el.classList.remove('show'), 1800);
     }
-    function setStatus(msg) {
+    function setStatus(msg, ok) {
       const el = document.getElementById('sync-status');
-      if (el) el.textContent = msg || '';
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('ok', !!ok);
     }
     function isUnlocked() { return localStorage.getItem(DEV_FLAG) === '1'; }
     function setUnlocked(on) {
@@ -165,23 +196,14 @@
     async function showApp() {
       document.getElementById('gate').classList.add('hidden');
       document.getElementById('app').classList.add('open');
-      setStatus('Loading icons…');
-      await pullIcons();
+      setStatus('Loading…');
+      await pullAll();
       renderIcons();
-      setStatus('Ready — uploads sync to the main site.');
+      setStatus('Edit icons, then Save (local) or Update (publish + version).');
     }
     function switchTab(tab) {
       document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tab));
       document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tab));
-    }
-    function loadLocal() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(ICON_KEY) || '{}');
-        return raw && typeof raw === 'object' ? raw : {};
-      } catch (e) { return {}; }
-    }
-    function saveLocal(icons) {
-      localStorage.setItem(ICON_KEY, JSON.stringify(icons));
     }
     function b64enc(str) {
       const bytes = new TextEncoder().encode(str);
@@ -204,71 +226,155 @@
       if (json) h['Content-Type'] = 'application/json';
       return h;
     }
-    async function pullIcons() {
+    function loadJsonKey(key) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function parseVersion(v) {
+      const p = String(v || '0').split('.').map(n => parseInt(n, 10) || 0);
+      while (p.length < 4) p.push(0);
+      return p.slice(0, 4);
+    }
+    function bumpNonscript(v) {
+      const p = parseVersion(v);
+      p[2] += 1; // non-script
+      p[3] = 0;  // patch resets
+      return p.join('.');
+    }
+    async function pullAll() {
+      // local draft if any, else local saved, else cloud
+      savedIcons = loadJsonKey(ICON_KEY);
+      const draft = loadJsonKey(ICON_DRAFT_KEY);
       try {
         const res = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main&_=' + Date.now(), {
-          headers: ghHeaders(false),
-          cache: 'no-store'
-        });
-        if (!res.ok) throw new Error('pull ' + res.status);
-        const data = await res.json();
-        const remote = JSON.parse(b64dec(data.content || 'e30='));
-        const merged = Object.assign({}, loadLocal(), remote || {});
-        saveLocal(merged);
-        return merged;
-      } catch (e) {
-        setStatus('Cloud pull failed — using local only.');
-        return loadLocal();
-      }
-    }
-    async function pushIcons(icons) {
-      setStatus('Syncing to main site…');
-      try {
-        const getRes = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main', {
           headers: ghHeaders(false), cache: 'no-store'
         });
-        if (!getRes.ok) throw new Error('get ' + getRes.status);
-        const data = await getRes.json();
-        const putRes = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json', {
+        if (res.ok) {
+          const data = await res.json();
+          const remote = JSON.parse(b64dec(data.content || 'e30='));
+          if (remote && typeof remote === 'object') {
+            savedIcons = Object.assign({}, remote, savedIcons);
+            localStorage.setItem(ICON_KEY, JSON.stringify(savedIcons));
+          }
+        }
+      } catch (e) {}
+      try {
+        const vr = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/version.json?ref=main&_=' + Date.now(), {
+          headers: ghHeaders(false), cache: 'no-store'
+        });
+        if (vr.ok) {
+          const data = await vr.json();
+          const ver = JSON.parse(b64dec(data.content || '{}'));
+          remoteVersion = String(ver.version || ver.v || '0.0.0.0');
+        }
+      } catch (e) {}
+      document.getElementById('ver-pill').textContent = 'live v.' + remoteVersion;
+      if (Object.keys(draft).length) {
+        draftIcons = Object.assign({}, savedIcons, draft);
+        dirty = true;
+      } else {
+        draftIcons = Object.assign({}, savedIcons);
+        dirty = false;
+      }
+    }
+    function markDirty() {
+      dirty = true;
+      try { localStorage.setItem(ICON_DRAFT_KEY, JSON.stringify(draftIcons)); } catch (e) {}
+      setStatus('Unsaved changes — press Save (DevWeb only) or Update (publish).');
+      renderIcons();
+    }
+    function saveDraft() {
+      savedIcons = Object.assign({}, draftIcons);
+      localStorage.setItem(ICON_KEY, JSON.stringify(savedIcons));
+      localStorage.removeItem(ICON_DRAFT_KEY);
+      dirty = false;
+      setStatus('Saved in DevWeb only (not published to main site yet).', true);
+      toast('Saved in DevWeb');
+      renderIcons();
+    }
+    async function publishUpdate() {
+      const btn = document.getElementById('btn-update');
+      if (btn) btn.disabled = true;
+      setStatus('Publishing icons + bumping non-script version…');
+      // ensure draft is what we publish
+      const icons = Object.assign({}, draftIcons);
+      localStorage.setItem(ICON_KEY, JSON.stringify(icons));
+      localStorage.removeItem(ICON_DRAFT_KEY);
+      dirty = false;
+      try {
+        // 1) icons.json
+        const getIcons = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json?ref=main', {
+          headers: ghHeaders(false), cache: 'no-store'
+        });
+        if (!getIcons.ok) throw new Error('icons get ' + getIcons.status);
+        const iconsMeta = await getIcons.json();
+        const putIcons = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/icons.json', {
           method: 'PUT',
           headers: ghHeaders(true),
           body: JSON.stringify({
-            message: 'icons: update from devweb',
+            message: 'icons: publish from devweb',
             content: b64enc(JSON.stringify(icons)),
-            sha: data.sha,
+            sha: iconsMeta.sha,
             branch: 'main'
           })
         });
-        if (putRes.status === 409) {
-          const again = await pullIcons();
-          const merged = Object.assign({}, again, icons);
-          saveLocal(merged);
-          return pushIcons(merged);
-        }
-        if (!putRes.ok) throw new Error('put ' + putRes.status);
-        setStatus('Synced ✓ — open main site / start Red Pocket to see it.');
-        return true;
+        if (!putIcons.ok) throw new Error('icons put ' + putIcons.status);
+
+        // 2) version.json nonscript +1
+        const getVer = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/version.json?ref=main', {
+          headers: ghHeaders(false), cache: 'no-store'
+        });
+        if (!getVer.ok) throw new Error('version get ' + getVer.status);
+        const verMeta = await getVer.json();
+        let verObj = {};
+        try { verObj = JSON.parse(b64dec(verMeta.content || '{}')); } catch (e) { verObj = {}; }
+        const oldV = String(verObj.version || verObj.v || remoteVersion || '0.10.0.0');
+        const newV = bumpNonscript(oldV);
+        verObj.version = newV;
+        verObj.scheme = 'big.small.nonscript.patch';
+        verObj.note = 'non-script bumped by DevWeb Update';
+        const putVer = await fetch('https://api.github.com/repos/seanloi2023-hub/sib_race/contents/version.json', {
+          method: 'PUT',
+          headers: ghHeaders(true),
+          body: JSON.stringify({
+            message: 'version: non-script ' + oldV + ' -> ' + newV,
+            content: b64enc(JSON.stringify(verObj, null, 2) + '\n'),
+            sha: verMeta.sha,
+            branch: 'main'
+          })
+        });
+        if (!putVer.ok) throw new Error('version put ' + putVer.status);
+
+        remoteVersion = newV;
+        savedIcons = icons;
+        draftIcons = Object.assign({}, icons);
+        document.getElementById('ver-pill').textContent = 'live v.' + newV;
+        setStatus('Updated ✓  v.' + oldV + ' → v.' + newV + ' (non-script +1). Main site will refresh.', true);
+        toast('Updated to v.' + newV);
+        renderIcons();
       } catch (e) {
-        setStatus('Saved on this phone only (cloud sync failed).');
-        toast('Saved locally; cloud sync failed');
-        return false;
+        setStatus('Update failed: ' + (e && e.message ? e.message : 'error'));
+        toast('Update failed');
       }
+      if (btn) btn.disabled = false;
     }
     function renderIcons() {
-      const icons = loadLocal();
       const grid = document.getElementById('icon-grid');
       grid.innerHTML = SLOTS.map(slot => {
-        const src = icons[slot.id];
+        const src = draftIcons[slot.id];
         const preview = src ? '<img alt="" src="' + src + '">' : slot.fallback;
-        return '<div class="icon-card"><h4>' + slot.label + '</h4>' +
+        const isDirty = (savedIcons[slot.id] || '') !== (draftIcons[slot.id] || '');
+        return '<div class="icon-card' + (isDirty || dirty ? ' dirty' : '') + '"><h4>' + slot.label + '</h4>' +
           '<div class="preview">' + preview + '</div>' +
           '<div class="actions">' +
-          '<label><input type="file" accept="image/*" onchange="upload(\'' + slot.id + '\', this)">Upload</label>' +
+          '<label><input type="file" accept="image/*" onchange="pickFile(\'' + slot.id + '\', this)">Choose</label>' +
           (src ? '<button type="button" onclick="clearIcon(\'' + slot.id + '\')">Clear</button>' : '') +
           '</div></div>';
       }).join('');
     }
-    async function upload(slotId, input) {
+    function pickFile(slotId, input) {
       const file = input && input.files && input.files[0];
       if (!file) return;
       if (file.size > 900 * 1024) { toast('Image too large'); input.value = ''; return; }
@@ -276,7 +382,7 @@
       reader.onload = () => {
         let dataUrl = String(reader.result || '');
         const img = new Image();
-        img.onload = async () => {
+        img.onload = () => {
           try {
             const max = 256;
             let w = img.width, h = img.height;
@@ -289,12 +395,9 @@
             c.getContext('2d').drawImage(img, 0, 0, w, h);
             dataUrl = c.toDataURL('image/png');
           } catch (e) {}
-          const icons = loadLocal();
-          icons[slotId] = dataUrl;
-          saveLocal(icons);
-          renderIcons();
-          toast('Icon saved');
-          await pushIcons(icons);
+          draftIcons[slotId] = dataUrl;
+          markDirty();
+          toast('Ready — press Save or Update');
         };
         img.onerror = () => toast('Bad image');
         img.src = dataUrl;
@@ -302,13 +405,10 @@
       reader.readAsDataURL(file);
       input.value = '';
     }
-    async function clearIcon(slotId) {
-      const icons = loadLocal();
-      delete icons[slotId];
-      saveLocal(icons);
-      renderIcons();
-      toast('Icon cleared');
-      await pushIcons(icons);
+    function clearIcon(slotId) {
+      delete draftIcons[slotId];
+      markDirty();
+      toast('Cleared in draft — Save or Update');
     }
     document.getElementById('dev-code').addEventListener('keydown', e => {
       if (e.key === 'Enter') tryEnter();
