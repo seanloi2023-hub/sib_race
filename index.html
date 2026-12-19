@@ -982,7 +982,7 @@
   </div>
 
   <div class="update-banner" id="update-banner">⬆ New version — updating…</div>
-  <div class="version">v.0.10.0.1</div>
+  <div class="version">v.0.11.0.0</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1287,7 +1287,15 @@
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION = '0.10.0.1';
+    const APP_VERSION_BUILT = '0.11.0.0';
+    function getAppliedVersion() {
+      try { return localStorage.getItem('sib_applied_version') || APP_VERSION_BUILT; } catch (e) { return APP_VERSION_BUILT; }
+    }
+    function setAppliedVersion(v) {
+      try { localStorage.setItem('sib_applied_version', String(v)); } catch (e) {}
+    }
+    // APP_VERSION = last applied live version (so non-script bumps from DevWeb work without editing this file)
+    let APP_VERSION = getAppliedVersion();
     // Old pages poll this so they can auto-reload after you upload a new build
     const VERSION_URLS = [
       'version.json',
@@ -1838,7 +1846,7 @@
     function saveCustomIcons() {
       localStorage.setItem(ICON_KEY, JSON.stringify(customIcons));
       applyCustomIcons();
-      pushIconsToCloud();
+      // cloud publish is done from DevWeb "Update" so main stays in sync via version bump
     }
     async function refreshIconsFromCloud() {
       try {
@@ -2587,15 +2595,29 @@
           const data = await res.json();
           const remote = String(data.version || data.v || '').trim();
           if (!remote) continue;
+          APP_VERSION = getAppliedVersion();
+          // finished a reload for this remote version → mark applied, pull icons, stop
+          if (sessionStorage.getItem('sib_reloading_for') === remote) {
+            setAppliedVersion(remote);
+            APP_VERSION = remote;
+            sessionStorage.removeItem('sib_reloading_for');
+            sessionStorage.removeItem('sib_updating');
+            const banner = document.getElementById('update-banner');
+            if (banner) banner.classList.remove('show');
+            try { loadCustomIcons(); } catch (e) {}
+            const verEl = document.querySelector('.version');
+            if (verEl) verEl.textContent = 'v.' + remote;
+            return;
+          }
           if (remote === APP_VERSION) {
             sessionStorage.removeItem('sib_updating');
             return;
           }
-          // only one reload attempt per few seconds (avoid loops), then try again later
           const last = parseInt(sessionStorage.getItem('sib_update_at') || '0', 10);
           if (Date.now() - last < 8000) return;
           sessionStorage.setItem('sib_update_at', String(Date.now()));
           sessionStorage.setItem('sib_updating', remote);
+          sessionStorage.setItem('sib_reloading_for', remote);
           const banner = document.getElementById('update-banner');
           if (banner) {
             banner.textContent = '⬆ New version v.' + remote + ' — updating…';
