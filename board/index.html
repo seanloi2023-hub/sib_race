@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sib Race</title>
+  <title>Sib Race · Board</title>
   <style>
     :root {
       --bg: #0f0f13; --card-bg: #1a1a24; --text: #f0f0f5; --muted: #8a8a9a;
@@ -980,7 +980,7 @@
   </div>
 
   <div class="update-banner" id="update-banner">⬆ New version — updating…</div>
-  <div class="version">v.0.16.0.0 · board</div>
+  <div class="version">v.0.16.0.1 · board</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1286,20 +1286,20 @@
     const SESSION_KEY = 'sib_current_user';
     function goLogin() {
       try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
-      location.href = '../index.html';
+      location.href = '/';
     }
     function ensureLoggedIn() {
       let id = null;
       try { id = localStorage.getItem(SESSION_KEY); } catch (e) {}
       if (!id || !USERS[id]) {
-        location.replace('../index.html');
+        location.replace('/');
         return null;
       }
       return id;
     }
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION_BUILT = '0.16.0.0';
+    const APP_VERSION_BUILT = '0.16.0.1';
     function getAppliedVersion() {
       try { return localStorage.getItem('sib_applied_version') || APP_VERSION_BUILT; } catch (e) { return APP_VERSION_BUILT; }
     }
@@ -1346,7 +1346,7 @@
 
     function selectUser(id) {
       try { localStorage.setItem(SESSION_KEY, id); } catch (e) {}
-      location.href = './index.html';
+      location.href = '/board/';
     }
     function switchUser() {
       isUnlocked = false;
@@ -1916,7 +1916,7 @@
       if (!isDevUnlocked) return;
       try { localStorage.setItem('sib_dev_unlocked_v1', '1'); } catch (e) {}
       try { closeDevPanel(); } catch (e) {}
-      location.href = '../devweb/index.html';
+      location.href = '/devweb/';
     }
     function closeDevSite() {
       const el = document.getElementById('dev-site');
