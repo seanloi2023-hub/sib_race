@@ -544,6 +544,11 @@
       border: none; cursor: pointer;
       background: linear-gradient(135deg, #ffd166, #f4a261); color: #0f0f13;
     }
+    .dev-bar .devweb-btn {
+      padding: 10px 16px; border-radius: 14px; font-size: 0.9rem; font-weight: 700;
+      border: none; cursor: pointer;
+      background: linear-gradient(135deg, #7c5cff, #5b8def); color: #fff;
+    }
     .msg-text .ban-hit {
       background: rgba(255,77,109,0.35); color: #ffb3c1; border-radius: 4px;
       padding: 0 3px; font-weight: 700;
@@ -810,7 +815,8 @@
     </div>
     <div class="scores-grid" id="scores-grid"></div>
     <div class="dev-bar" id="dev-bar">
-      <button type="button" class="dev-open-btn" id="dev-open-btn" onclick="openDevPanel()">🛠️ <span data-i18n="dev_tools">Dev</span></button>
+      <button type="button" class="dev-open-btn" id="dev-open-btn" onclick="openDevPanel()">🛠️ <span data-i18n="dev_tools">Dev tools</span></button>
+      <button type="button" class="devweb-btn" id="devweb-btn" onclick="openDevSite()">🌐 <span data-i18n="dev_site_open">DevWeb</span></button>
     </div>
   </div>
 
@@ -928,7 +934,7 @@
           <h3 data-i18n="dev_site_title">Dev website</h3>
           <p class="hint" style="margin-bottom:10px" data-i18n="dev_site_hint">Open the full dev site (icons and more).</p>
           <div class="dev-actions">
-            <button type="button" class="dev-refresh" style="background:#ffd166;color:#0f0f13" onclick="openDevSite()" data-i18n="dev_site_open">Open Dev Site</button>
+            <button type="button" class="dev-refresh" style="background:#ffd166;color:#0f0f13" onclick="openDevSite()" data-i18n="dev_site_open">Open DevWeb (/devweb)</button>
           </div>
         </div>
         <div class="dev-section">
@@ -982,7 +988,7 @@
   </div>
 
   <div class="update-banner" id="update-banner">⬆ New version — updating…</div>
-  <div class="version">v.0.11.0.0</div>
+  <div class="version">v.0.11.0.1</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -997,7 +1003,7 @@
         wrong_password:"Wrong password", unlocked_toast:"Editing unlocked ✓", locked_toast:"Editing locked",
         banned_blocked:"Blocked: \"{word}\" is banned",
         dev_site_title:"Dev Site", dev_site_hint:"Opens /devweb — separate dev website for icons and more.",
-        dev_site_open:"Open /devweb", dev_tab_icons:"Icons",
+        dev_site_open:"DevWeb", dev_tab_icons:"Icons",
         dev_icons_hint:"Upload custom icons used in the app. More slots can be added later.",
         icon_red_pocket:"Red Pocket button", dev_icon_upload:"Upload",
         dev_icon_clear:"Clear", dev_icon_saved:"Icon saved",
@@ -1047,7 +1053,7 @@
         done:"Done", rp_playing:"Playing as {name}", rp_clicks_n:"{n} clicks",
         rp_started:"Red Pocket started!", rp_ended:"Time's up!",
         unlock_dev:"Unlock Dev", lock_dev:"Lock Dev", dev_code:"Dev code",
-        dev_tools:"Dev Tools", editing_dev:"Dev mode unlocked",
+        dev_tools:"Dev tools", editing_dev:"Dev mode unlocked",
         unlocked_dev_toast:"Dev mode on ✓", locked_dev_toast:"Dev mode locked",
         wrong_dev_code:"Wrong dev code",
         dev_refresh_title:"Force refresh", dev_refresh_hint:"Tell every device to reload the newest version.",
@@ -1287,7 +1293,7 @@
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION_BUILT = '0.11.0.0';
+    const APP_VERSION_BUILT = '0.11.0.1';
     function getAppliedVersion() {
       try { return localStorage.getItem('sib_applied_version') || APP_VERSION_BUILT; } catch (e) { return APP_VERSION_BUILT; }
     }
