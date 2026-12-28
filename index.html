@@ -127,6 +127,9 @@
     <button type="button" data-lang="zh-TW" onclick="setLang('zh-TW')">繁體中文</button>
   </div>
   <p class="foot" id="foot">Opens the Board site after you pick a name</p>
+  <p style="margin-top:16px;text-align:center">
+    <a id="board-link" href="board/index.html" style="color:#b8a4ff;font-weight:700;font-size:1rem">Open Board site →</a>
+  </p>
   <div class="version">login · v.0.13.0.0</div>
   <script>
     const SESSION_KEY = 'sib_current_user';
@@ -157,7 +160,7 @@
     function enter(id) {
       localStorage.setItem(SESSION_KEY, id);
       // separate Board website
-      location.href = 'board/';
+      location.href = 'board/index.html';
     }
     // if already logged in, offer jump to board
     apply();
