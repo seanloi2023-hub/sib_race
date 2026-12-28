@@ -1,9 +1,5 @@
 {
-  "version": "0.13.0.0",
+  "version": "0.11.0.2",
   "scheme": "big.small.nonscript.patch",
-  "sites": {
-    "login": "/",
-    "board": "/board/",
-    "devweb": "/devweb/"
-  }
+  "note": "Restored 0.11.0.1 single app; DevWeb in Board/World tab row"
 }
