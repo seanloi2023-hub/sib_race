@@ -991,7 +991,7 @@
   </div>
 
   <div class="update-banner" id="update-banner">⬆ New version — updating…</div>
-  <div class="version">v.0.11.0.2</div>
+  <div class="version">v.0.15.0.0</div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1000,7 +1000,7 @@
       en: {
         select_title:"Who's playing?", select_subtitle:"Pick your name to start", tap_to_enter:"Tap to enter",
         points_board:"Points Board", you:"You", chat:"Chat", settings:"Settings", switch_user:"Switch user",
-        editing_locked:"Editing locked", editing_unlocked:"Editing unlocked", password:"Password",
+        editing_locked:"Scores visible · editing locked", editing_unlocked:"Editing unlocked", password:"Password",
         unlock:"Unlock", lock:"Lock", family_chat:"Family Chat", no_messages:"No messages yet. Say hi!",
         type_message:"Type a message...", language:"Language", welcome:"Welcome, {name}!",
         wrong_password:"Wrong password", unlocked_toast:"Editing unlocked ✓", locked_toast:"Editing locked",
@@ -1069,7 +1069,7 @@
       pt: {
         select_title:"Quem está jogando?", select_subtitle:"Escolha seu nome para começar", tap_to_enter:"Toque para entrar",
         points_board:"Placar", you:"Você", chat:"Chat", settings:"Configurações", switch_user:"Trocar usuário",
-        editing_locked:"Edição bloqueada", editing_unlocked:"Edição desbloqueada", password:"Senha",
+        editing_locked:"Pontos visíveis · edição bloqueada", editing_unlocked:"Edição desbloqueada", password:"Senha",
         unlock:"Desbloquear", lock:"Bloquear", family_chat:"Chat da Família", no_messages:"Nenhuma mensagem ainda.",
         type_message:"Digite uma mensagem...", language:"Idioma", welcome:"Bem-vindo(a), {name}!",
         wrong_password:"Senha incorreta", unlocked_toast:"Edição desbloqueada ✓", locked_toast:"Edição bloqueada",
@@ -1138,7 +1138,7 @@
       "zh-CN": {
         select_title:"谁在玩？", select_subtitle:"选择你的名字开始", tap_to_enter:"点击进入",
         points_board:"积分榜", you:"你", chat:"聊天", settings:"设置", switch_user:"切换用户",
-        editing_locked:"编辑已锁定", editing_unlocked:"编辑已解锁", password:"密码",
+        editing_locked:"积分可见 · 编辑已锁定", editing_unlocked:"编辑已解锁", password:"密码",
         unlock:"解锁", lock:"锁定", family_chat:"家庭聊天", no_messages:"还没有消息。打个招呼吧！",
         type_message:"输入消息...", language:"语言", welcome:"欢迎，{name}！",
         wrong_password:"密码错误", unlocked_toast:"编辑已解锁 ✓", locked_toast:"编辑已锁定",
@@ -1207,7 +1207,7 @@
       "zh-TW": {
         select_title:"誰在玩？", select_subtitle:"選擇你的名字開始", tap_to_enter:"點擊進入",
         points_board:"積分榜", you:"你", chat:"聊天", settings:"設定", switch_user:"切換使用者",
-        editing_locked:"編輯已鎖定", editing_unlocked:"編輯已解鎖", password:"密碼",
+        editing_locked:"積分可見 · 編輯已鎖定", editing_unlocked:"編輯已解鎖", password:"密碼",
         unlock:"解鎖", lock:"鎖定", family_chat:"家庭聊天", no_messages:"還沒有訊息。打個招呼吧！",
         type_message:"輸入訊息...", language:"語言", welcome:"歡迎，{name}！",
         wrong_password:"密碼錯誤", unlocked_toast:"編輯已解鎖 ✓", locked_toast:"編輯已鎖定",
@@ -1296,7 +1296,7 @@
     const USERS = { sean:{name:'Sean',color:'sean',initial:'S'}, kayla:{name:'Kayla',color:'kayla',initial:'K'}, happy:{name:'Happy',color:'happy',initial:'H'}, sisi:{name:'Sisi',color:'sisi',initial:'Si'} };
     const PASSWORD = '123456789';
     const DEV_PASSWORD = '4152637';
-    const APP_VERSION_BUILT = '0.11.0.2';
+    const APP_VERSION_BUILT = '0.15.0.0';
     function getAppliedVersion() {
       try { return localStorage.getItem('sib_applied_version') || APP_VERSION_BUILT; } catch (e) { return APP_VERSION_BUILT; }
     }
@@ -1342,12 +1342,25 @@
     const LESSONS = generateLessons();
 
     function selectUser(id) {
-      currentUser = id; isUnlocked = false; isDevUnlocked = false; autoRpEnabled=false; stopAutoRp();
+      currentUser = id;
+      isUnlocked = false;
+      isDevUnlocked = false;
+      autoRpEnabled = false;
+      stopAutoRp();
+      try { localStorage.removeItem('sib_dev_unlocked_v1'); } catch (e) {}
+      loadScores();
+      document.getElementById('you-badge').textContent = t('you') + ': ' + USERS[id].name;
       document.getElementById('select-screen').classList.remove('active');
+      document.getElementById('world-screen')?.classList.remove('active');
       document.getElementById('main-screen').classList.add('active');
       document.getElementById('tab-bar').style.display = 'flex';
-      document.getElementById('you-badge').textContent = `${t('you')}: ${USERS[id].name}`;
-      updateAdminUI(); renderCards(); showToast(t('welcome',{name:USERS[id].name})); updateRpJoinBanner();
+      currentTab = 'board';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-board')?.classList.add('active');
+      updateAdminUI();
+      renderCards(); // scores always visible — edit mode only adds + / −
+      showToast(t('welcome', { name: USERS[id].name }));
+      updateRpJoinBanner();
     }
     function switchUser() {
       currentUser=null; isUnlocked=false; isDevUnlocked=false; autoRpEnabled=false; stopAutoRp(); closeChat(); closeDevPanel(); closeDevSite(); closeSettings(); closeLesson();
@@ -2615,7 +2628,6 @@
           const remote = String(data.version || data.v || '').trim();
           if (!remote) continue;
           APP_VERSION = getAppliedVersion();
-          // finished a reload for this remote version → mark applied, pull icons, stop
           if (sessionStorage.getItem('sib_reloading_for') === remote) {
             setAppliedVersion(remote);
             APP_VERSION = remote;
@@ -2633,7 +2645,7 @@
             return;
           }
           const last = parseInt(sessionStorage.getItem('sib_update_at') || '0', 10);
-          if (Date.now() - last < 8000) return;
+          if (Date.now() - last < 5000) return;
           sessionStorage.setItem('sib_update_at', String(Date.now()));
           sessionStorage.setItem('sib_updating', remote);
           sessionStorage.setItem('sib_reloading_for', remote);
@@ -2647,8 +2659,9 @@
             const u = new URL(location.href);
             u.searchParams.set('v', remote);
             u.searchParams.set('_', String(Date.now()));
-            location.reload();
-          }, 700);
+            // hard navigation to defeat cache
+            location.replace(u.href.split('#')[0]);
+          }, 500);
           return;
         } catch (e) {}
       }
