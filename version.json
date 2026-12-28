@@ -1,5 +1,9 @@
 {
-  "version": "0.15.0.0",
+  "version": "0.16.0.0",
   "scheme": "big.small.nonscript.patch",
-  "note": "Single page 0.11-style; no menu overlay; scores always visible; DevWeb in tab row"
+  "sites": {
+    "login": "index.html",
+    "board": "board/index.html",
+    "devweb": "devweb/index.html"
+  }
 }
