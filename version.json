@@ -1,4 +1,9 @@
 {
-  "version": "0.12.0.0",
-  "scheme": "big.small.nonscript.patch"
+  "version": "0.13.0.0",
+  "scheme": "big.small.nonscript.patch",
+  "sites": {
+    "login": "/",
+    "board": "/board/",
+    "devweb": "/devweb/"
+  }
 }
