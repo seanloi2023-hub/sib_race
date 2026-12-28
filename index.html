@@ -82,9 +82,9 @@
     <button type="button" data-lang="zh-TW" onclick="setLang('zh-TW')">繁體中文</button>
   </div>
   <div class="links">
-    <a href="board/index.html" id="board-link">Open scoreboard site →</a>
+    <a href="/board/" id="board-link">Open scoreboard site →</a>
   </div>
-  <div class="version">login · v.0.16.0.0</div>
+  <div class="version">login · v.0.16.0.1</div>
   <script>
     const SESSION_KEY = 'sib_current_user';
     const i18n = {
@@ -111,7 +111,7 @@
     }
     function enter(id) {
       localStorage.setItem(SESSION_KEY, id);
-      location.href = 'board/index.html';
+      location.href = '/board/';
     }
     apply();
   </script>
