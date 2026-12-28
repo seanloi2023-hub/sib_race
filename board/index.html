@@ -2011,7 +2011,7 @@
       if (!isDevUnlocked) return;
       try { localStorage.setItem('sib_dev_unlocked_v1', '1'); } catch (e) {}
       try { closeDevPanel(); } catch (e) {}
-      location.href = '../devweb/';
+      location.href = '../devweb/index.html';
     }
     function closeDevSite() {
       const el = document.getElementById('dev-site');
