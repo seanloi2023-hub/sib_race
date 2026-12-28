@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0.2",
+  "version": "0.15.0.0",
   "scheme": "big.small.nonscript.patch",
-  "note": "Restored 0.11.0.1 single app; DevWeb in Board/World tab row"
+  "note": "Single page 0.11-style; no menu overlay; scores always visible; DevWeb in tab row"
 }
