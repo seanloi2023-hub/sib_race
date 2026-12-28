@@ -1,9 +1,9 @@
 {
-  "version": "0.16.0.0",
+  "version": "0.16.0.1",
   "scheme": "big.small.nonscript.patch",
   "sites": {
-    "login": "index.html",
-    "board": "board/index.html",
-    "devweb": "devweb/index.html"
+    "login": "https://sib-race.seanloi2023.workers.dev/",
+    "board": "https://sib-race.seanloi2023.workers.dev/board/",
+    "devweb": "https://sib-race.seanloi2023.workers.dev/devweb/"
   }
 }
