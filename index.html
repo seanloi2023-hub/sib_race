@@ -1079,7 +1079,7 @@
     <button class="tab-btn" id="tab-menu" onclick="switchTab('menu')"><span class="tab-icon">🏠</span><span data-i18n="tab_menu">Menu</span></button>
     <button class="tab-btn active" id="tab-board" onclick="switchTab('board')"><span class="tab-icon">🏆</span><span data-i18n="tab_board">Board</span></button>
     <button class="tab-btn" id="tab-world" onclick="switchTab('world')"><span class="tab-icon">🌍</span><span data-i18n="tab_world">World</span></button>
-    <button class="tab-btn tab-game" id="tab-game" onclick="openGameMenu()" style="display:none"><span class="tab-icon">🎮</span><span data-i18n="game">Game</span></button>
+    <button class="tab-btn tab-game" id="tab-game" onclick="openGameMenu()"><span class="tab-icon">🎮</span><span data-i18n="game">Game</span></button>
     <button class="tab-btn tab-devweb" id="tab-devweb" onclick="openDevSite()"><span class="tab-icon">🌐</span><span data-i18n="dev_site_open">DevWeb</span></button>
   </div>
 
@@ -1375,6 +1375,10 @@
       return str;
     }
     function applyLanguage() {
+      const hello = document.getElementById('menu-hello');
+      if (hello && currentUser && USERS[currentUser]) {
+        try { hello.textContent = t('menu_hello', { name: USERS[currentUser].name }); } catch(e) {}
+      }
       document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.getAttribute('data-i18n')));
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = t(el.getAttribute('data-i18n-placeholder')));
       if (currentUser) document.getElementById('you-badge').textContent = `${t('you')}: ${USERS[currentUser].name}`;
